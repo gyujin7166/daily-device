@@ -33,6 +33,25 @@ export const keyboardLayoutFilter: FilterCatalogFilterSeed = {
   ],
 };
 
+// The options of these two come from the reviewed keyboard-specs.json.
+export const keyboardConnectionFilter: FilterCatalogFilterSeed = {
+  name: '연결 방식',
+  options: [
+    { name_ko: '무선', name_en: 'wireless' },
+    { name_ko: 'Bluetooth', name_en: 'bluetooth' },
+    { name_ko: 'USB 수신기', name_en: 'usb-receiver' },
+  ],
+};
+
+export const keyboardTypingFeelFilter: FilterCatalogFilterSeed = {
+  name: '타이핑 느낌',
+  options: [
+    { name_ko: '노트북 같은 키', name_en: 'laptop-like-keys' },
+    { name_ko: '딥 프로파일 키', name_en: 'deep-profile-keys' },
+    { name_ko: '기계적 키', name_en: 'mechanical-keys' },
+  ],
+};
+
 const baseFilterCatalog: FilterCatalogCategorySeed[] = [
   {
     categoryName: 'mice',
@@ -66,22 +85,8 @@ const baseFilterCatalog: FilterCatalogCategorySeed[] = [
   {
     categoryName: 'keyboards',
     filters: [
-      {
-        name: '연결 방식',
-        options: [
-          { name_ko: '무선', name_en: 'wireless' },
-          { name_ko: 'Bluetooth', name_en: 'bluetooth' },
-          { name_ko: 'USB 수신기', name_en: 'usb-receiver' },
-        ],
-      },
-      {
-        name: '타이핑 느낌',
-        options: [
-          { name_ko: '노트북 같은 키', name_en: 'laptop-like-keys' },
-          { name_ko: '딥 프로파일 키', name_en: 'deep-profile-keys' },
-          { name_ko: '기계적 키', name_en: 'mechanical-keys' },
-        ],
-      },
+      keyboardConnectionFilter,
+      keyboardTypingFeelFilter,
       keyboardLayoutFilter,
     ],
   },

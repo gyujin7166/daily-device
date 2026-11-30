@@ -1,5 +1,11 @@
-import { filterCatalog, keyboardLayoutFilter } from './filter-catalog';
+import {
+  filterCatalog,
+  keyboardConnectionFilter,
+  keyboardLayoutFilter,
+  keyboardTypingFeelFilter,
+} from './filter-catalog';
 import { getReviewedKeyboardLayout } from './reviewed-keyboard-layouts';
+import { getReviewedKeyboardSpec } from './reviewed-keyboard-specs';
 
 import type { ProductLine } from '@prisma/client';
 
@@ -871,7 +877,23 @@ const createEmptyImages = (slug: string): PortfolioProductImageSeed[] => [
 
 const createSupplementalDetails = (
   category: SupplementalProductCategorySeed,
+  slug: string,
 ): PortfolioProductDetailSeed[] => {
+  const keyboardSpec =
+    category.categoryName === 'keyboards'
+      ? getReviewedKeyboardSpec(slug)
+      : undefined;
+
+  if (keyboardSpec) {
+    return keyboardSpec.details.map(({ titleId, middle, sub, lines }) => ({
+      titleId,
+      title_middle: middle?.ko ?? null,
+      title_sub: sub.ko,
+      specification: lines.map(({ ko }) => ko),
+      note: null,
+    }));
+  }
+
   const profile = supplementalProductDetailProfiles[category.categoryName];
 
   return [
@@ -935,6 +957,14 @@ const getSupplementalFilterOptions = (
     if (filter === keyboardLayoutFilter) {
       const layout = getReviewedKeyboardLayout(slug);
       return layout ? [layout] : [];
+    }
+
+    if (filter === keyboardConnectionFilter) {
+      return getReviewedKeyboardSpec(slug)?.connection ?? [];
+    }
+
+    if (filter === keyboardTypingFeelFilter) {
+      return getReviewedKeyboardSpec(slug)?.typingFeel ?? [];
     }
 
     if (filter.options.length === 0) {
@@ -1017,7 +1047,7 @@ const supplementalPortfolioProducts: PortfolioProductSeed[] =
             slug,
           ),
           images: createEmptyImages(slug),
-          details: createSupplementalDetails(category),
+          details: createSupplementalDetails(category, slug),
         };
       },
     ),

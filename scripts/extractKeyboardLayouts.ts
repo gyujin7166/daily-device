@@ -14,7 +14,6 @@
  */
 import '../prisma/seeds/load-env';
 
-import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { z } from 'zod';
@@ -22,8 +21,17 @@ import { z } from 'zod';
 import prisma from '../prisma/prismaClientSingleton';
 import { GeminiError } from '../src/shared/lib/gemini/geminiError';
 import { generateGeminiStructuredOutput } from '../src/shared/lib/gemini/generateGeminiText';
-import { getCloudinaryImageUrl } from '../src/shared/lib/utils/cloudinaryImage';
 
+import {
+  fetchImage,
+  parseExtractionArgs,
+  readExtractionFile,
+  REQUEST_INTERVAL_MS,
+  sleep,
+  writeExtractionFile,
+} from './extractionHelpers';
+
+import type { ExtractionFile } from './extractionHelpers';
 import type { Interactions } from '@google/genai';
 
 const CATEGORY_SLUG = 'keyboards';
@@ -31,8 +39,6 @@ const OUTPUT_PATH = path.resolve(
   __dirname,
   '../prisma/seeds/data/keyboard-layouts.json',
 );
-// Stays under 10 requests a minute, below the free-tier limit of Flash models.
-const REQUEST_INTERVAL_MS = 6500;
 
 // Layouts the user has checked by hand, to measure accuracy.
 const EXPECTED_LAYOUTS_BY_NAME: Record<string, KeyboardLayout> = {
@@ -69,10 +75,7 @@ type LayoutEntry = z.infer<typeof layoutAnswerSchema> & {
   reviewed: boolean;
 };
 
-type LayoutFile = {
-  category: string;
-  products: Record<string, LayoutEntry>;
-};
+type LayoutFile = ExtractionFile<LayoutEntry>;
 
 type KeyboardProduct = Awaited<ReturnType<typeof findKeyboards>>[number];
 
@@ -92,22 +95,6 @@ Rules:
 - If the image shows only part of the keyboard, is a lifestyle shot or shows a different product, and the text does not decide it, answer unknown.
 - confidence is high only when the number pad and arrow area are both clearly visible.
 - Write evidence in Korean.`;
-
-function parseArgs(argv: string[]) {
-  const getValue = (name: string) =>
-    argv.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1];
-  const limit = Number(getValue('limit'));
-  const only = getValue('only')
-    ?.split(',')
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  return {
-    limit: Number.isInteger(limit) && limit > 0 ? limit : undefined,
-    only: only && only.length > 0 ? only : undefined,
-    force: argv.includes('--force'),
-  };
-}
 
 function findKeyboards() {
   return prisma.product.findMany({
@@ -129,49 +116,6 @@ function findKeyboards() {
       },
     },
   });
-}
-
-async function readLayoutFile(): Promise<LayoutFile> {
-  try {
-    return JSON.parse(await readFile(OUTPUT_PATH, 'utf8')) as LayoutFile;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return { category: CATEGORY_SLUG, products: {} };
-    }
-
-    throw error;
-  }
-}
-
-async function writeLayoutFile(file: LayoutFile) {
-  const products = Object.fromEntries(
-    Object.entries(file.products).sort(([left], [right]) =>
-      left.localeCompare(right),
-    ),
-  );
-
-  await writeFile(
-    OUTPUT_PATH,
-    `${JSON.stringify({ ...file, products }, null, 2)}\n`,
-  );
-}
-
-async function fetchImage(
-  imageUrl: string,
-): Promise<Interactions.Content | null> {
-  const response = await fetch(
-    getCloudinaryImageUrl(imageUrl, 'productDetail'),
-  );
-  const mimeType = response.headers.get('content-type')?.split(';')[0] ?? '';
-
-  if (!response.ok || !mimeType.startsWith('image/')) {
-    console.warn(`  Image skipped (${response.status} ${mimeType}).`);
-    return null;
-  }
-
-  const data = Buffer.from(await response.arrayBuffer()).toString('base64');
-
-  return { type: 'image', data, mime_type: mimeType };
 }
 
 function describeProduct(product: KeyboardProduct) {
@@ -229,14 +173,10 @@ function printAccuracy(file: LayoutFile) {
   });
 }
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 async function main() {
-  const { limit, only, force } = parseArgs(process.argv.slice(2));
+  const { limit, only, force } = parseExtractionArgs(process.argv.slice(2));
   const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
-  const file = await readLayoutFile();
+  const file: LayoutFile = await readExtractionFile(OUTPUT_PATH, CATEGORY_SLUG);
   const keyboards = (await findKeyboards()).filter(
     (product) =>
       !only ||
@@ -269,7 +209,7 @@ async function main() {
         reviewed: false,
       };
       // Save after each product so a stopped run keeps its results.
-      await writeLayoutFile(file);
+      await writeExtractionFile(OUTPUT_PATH, file);
       console.log(
         `  ${answer.layout} (${answer.confidence}) ${answer.evidence}`,
       );
