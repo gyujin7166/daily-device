@@ -1,0 +1,2411 @@
+{
+  "category": "keyboards",
+  "products": {
+    "aster-keys-mini": {
+      "name": "Aster Keys Mini",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 318mm",
+            "en": "Width: 318mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 125mm",
+            "en": "Depth: 125mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 38mm",
+            "en": "Height: 38mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 890g",
+            "en": "Weight: 890g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "65% 배열 (기능키 줄과 숫자 키패드 없음)",
+            "en": "65% layout without function row or number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 리니어 스위치",
+            "en": "Mechanical linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 120시간",
+            "en": "Battery life: Up to 120 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "회전 노브",
+            "en": "Rotary knob",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 1년",
+            "en": "1-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "beacon-keys-flex": {
+      "name": "Beacon Keys Flex",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 358mm",
+            "en": "Width: 358mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 152mm",
+            "en": "Depth: 152mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 39mm",
+            "en": "Height: 39mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 940g",
+            "en": "Weight: 940g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "텐키리스 배열 (숫자 키패드 없음)",
+            "en": "Tenkeyless layout without number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 택타일 스위치",
+            "en": "Mechanical tactile switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 200시간",
+            "en": "Battery life: Up to 200 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "breeze-keys-desk": {
+      "name": "Breeze Keys Desk",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 360mm",
+            "en": "Width: 360mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 144mm",
+            "en": "Depth: 144mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 40mm",
+            "en": "Height: 40mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 960g",
+            "en": "Weight: 960g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "텐키리스 배열 (숫자 키패드 없음)",
+            "en": "Tenkeyless layout without number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 저소음 리니어 스위치",
+            "en": "Mechanical silent linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 180시간",
+            "en": "Battery life: Up to 180 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "civic-keys-studio": {
+      "name": "Civic Keys Studio",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 360mm",
+            "en": "Width: 360mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 142mm",
+            "en": "Depth: 142mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 37mm",
+            "en": "Height: 37mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 720g",
+            "en": "Weight: 720g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "텐키리스 배열 (숫자 키패드 없음)",
+            "en": "Tenkeyless layout without number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "멤브레인 키 구조",
+            "en": "Membrane key structure",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 6개월",
+            "en": "Battery life: Up to 6 months",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 1년",
+            "en": "1-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "frame-keys-lite": {
+      "name": "Frame Keys Lite",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 157mm",
+            "en": "Depth: 157mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 36mm",
+            "en": "Height: 36mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 780g",
+            "en": "Weight: 780g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "멤브레인 키 구조",
+            "en": "Membrane key structure",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "AAA 건전지 2개 사용",
+            "en": "Powered by 2 AAA batteries",
+            "source": "fictional"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 12개월",
+            "en": "Battery life: Up to 12 months",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "AAA 건전지 2개",
+            "en": "2 AAA batteries",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "harbor-keys-max": {
+      "name": "Harbor Keys Max",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 442mm",
+            "en": "Width: 442mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 150mm",
+            "en": "Depth: 150mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 39mm",
+            "en": "Height: 39mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1120g",
+            "en": "Weight: 1120g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 리니어 스위치",
+            "en": "Mechanical linear switches",
+            "source": "fictional"
+          },
+          {
+            "ko": "무각 키캡 (문자 각인 없음)",
+            "en": "Blank keycaps without legends",
+            "source": "image"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 200시간",
+            "en": "Battery life: Up to 200 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 1년",
+            "en": "1-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "kindle-keys-one": {
+      "name": "Kindle Keys One",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 156mm",
+            "en": "Depth: 156mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 40mm",
+            "en": "Height: 40mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1150g",
+            "en": "Weight: 1150g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 택타일 스위치",
+            "en": "Mechanical tactile switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 160시간",
+            "en": "Battery life: Up to 160 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 1년",
+            "en": "1-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "lumen-keys-slim": {
+      "name": "Lumen Keys Slim",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 157mm",
+            "en": "Depth: 157mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 34mm",
+            "en": "Height: 34mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1010g",
+            "en": "Weight: 1010g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 리니어 스위치",
+            "en": "Mechanical linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 180시간",
+            "en": "Battery life: Up to 180 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "mellow-keys-pro": {
+      "name": "Mellow Keys Pro",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 161mm",
+            "en": "Depth: 161mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 38mm",
+            "en": "Height: 38mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1090g",
+            "en": "Weight: 1090g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 저소음 리니어 스위치",
+            "en": "Mechanical silent linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 220시간",
+            "en": "Battery life: Up to 220 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "nook-keys-core": {
+      "name": "Nook Keys Core",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 324mm",
+            "en": "Width: 324mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 127mm",
+            "en": "Depth: 127mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 36mm",
+            "en": "Height: 36mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 930g",
+            "en": "Weight: 930g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "65% 배열 (기능키 줄과 숫자 키패드 없음)",
+            "en": "65% layout without function row or number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 택타일 스위치",
+            "en": "Mechanical tactile switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "fictional"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 120시간",
+            "en": "Battery life: Up to 120 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리 없음 (고정 각도)",
+            "en": "No tilt feet (fixed angle)",
+            "source": "image"
+          },
+          {
+            "ko": "측면 원목 장식",
+            "en": "Wooden side accents",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "nova-keys-air": {
+      "name": "Nova Keys Air",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 142mm",
+            "en": "Depth: 142mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 35mm",
+            "en": "Height: 35mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 740g",
+            "en": "Weight: 740g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "멤브레인 키 구조",
+            "en": "Membrane key structure",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 10개월",
+            "en": "Battery life: Up to 10 months",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "orbit-keys-plus": {
+      "name": "Orbit Keys Plus",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 442mm",
+            "en": "Width: 442mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 154mm",
+            "en": "Depth: 154mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 39mm",
+            "en": "Height: 39mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1130g",
+            "en": "Weight: 1130g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 택타일 스위치",
+            "en": "Mechanical tactile switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 200시간",
+            "en": "Battery life: Up to 200 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "pixel-keys-flow": {
+      "name": "Pixel Keys Flow",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 316mm",
+            "en": "Width: 316mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 126mm",
+            "en": "Depth: 126mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 40mm",
+            "en": "Height: 40mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 870g",
+            "en": "Weight: 870g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "65% 배열 (기능키 줄과 숫자 키패드 없음)",
+            "en": "65% layout without function row or number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 리니어 스위치",
+            "en": "Mechanical linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "fictional"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 140시간",
+            "en": "Battery life: Up to 140 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리 없음 (고정 각도)",
+            "en": "No tilt feet (fixed angle)",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "slate-keys-go": {
+      "name": "Slate Keys Go",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 155mm",
+            "en": "Depth: 155mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 36mm",
+            "en": "Height: 36mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 760g",
+            "en": "Weight: 760g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "멤브레인 키 구조",
+            "en": "Membrane key structure",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 6개월",
+            "en": "Battery life: Up to 6 months",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 1년",
+            "en": "1-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    },
+    "studio-keys-touch": {
+      "name": "Studio Keys Touch",
+      "reviewed": true,
+      "filters": {
+        "connection": [
+          {
+            "option": "wireless",
+            "source": "image"
+          },
+          {
+            "option": "bluetooth",
+            "source": "fictional"
+          },
+          {
+            "option": "usb-receiver",
+            "source": "fictional"
+          }
+        ],
+        "typingFeel": [
+          {
+            "option": "deep-profile-keys",
+            "source": "image"
+          },
+          {
+            "option": "mechanical-keys",
+            "source": "fictional"
+          }
+        ]
+      },
+      "details": {
+        "dimensions": [
+          {
+            "ko": "너비: 440mm",
+            "en": "Width: 440mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "깊이: 149mm",
+            "en": "Depth: 149mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "높이: 39mm",
+            "en": "Height: 39mm",
+            "source": "fictional"
+          },
+          {
+            "ko": "무게: 1100g",
+            "en": "Weight: 1100g",
+            "source": "fictional"
+          }
+        ],
+        "keys": [
+          {
+            "ko": "풀배열 (숫자 키패드 포함)",
+            "en": "Full-size layout with number pad",
+            "source": "image"
+          },
+          {
+            "ko": "높은 키캡 (딥 프로파일)",
+            "en": "High-profile keycaps",
+            "source": "image"
+          },
+          {
+            "ko": "기계식 저소음 리니어 스위치",
+            "en": "Mechanical silent linear switches",
+            "source": "fictional"
+          }
+        ],
+        "connection": [
+          {
+            "ko": "무선 연결 지원",
+            "en": "Wireless connection",
+            "source": "image"
+          },
+          {
+            "ko": "Bluetooth 5.1 (기기 3대 전환)",
+            "en": "Bluetooth 5.1 (switches between 3 devices)",
+            "source": "fictional"
+          },
+          {
+            "ko": "2.4GHz USB 수신기 연결",
+            "en": "2.4GHz USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB-C 충전 단자",
+            "en": "USB-C charging port",
+            "source": "image"
+          },
+          {
+            "ko": "배터리 사용 시간: 최대 220시간",
+            "en": "Battery life: Up to 220 hours",
+            "source": "fictional"
+          }
+        ],
+        "design": [
+          {
+            "ko": "높이 조절 다리",
+            "en": "Adjustable tilt feet",
+            "source": "image"
+          },
+          {
+            "ko": "상태 표시등",
+            "en": "Status lights",
+            "source": "image"
+          }
+        ],
+        "compatibility": [
+          {
+            "ko": "Windows 10 이상",
+            "en": "Windows 10 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "macOS 12 이상",
+            "en": "macOS 12 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "ChromeOS",
+            "en": "ChromeOS",
+            "source": "fictional"
+          },
+          {
+            "ko": "iPadOS 15 이상",
+            "en": "iPadOS 15 or later",
+            "source": "fictional"
+          },
+          {
+            "ko": "Android 10 이상",
+            "en": "Android 10 or later",
+            "source": "fictional"
+          }
+        ],
+        "inTheBox": [
+          {
+            "ko": "무선 키보드",
+            "en": "Wireless keyboard",
+            "source": "image"
+          },
+          {
+            "ko": "USB-C 충전 케이블",
+            "en": "USB-C charging cable",
+            "source": "fictional"
+          },
+          {
+            "ko": "USB 수신기",
+            "en": "USB receiver",
+            "source": "fictional"
+          },
+          {
+            "ko": "간단 사용 설명서",
+            "en": "Quick start guide",
+            "source": "fictional"
+          }
+        ],
+        "support": [
+          {
+            "ko": "기본 보증 2년",
+            "en": "2-year standard warranty",
+            "source": "fictional"
+          },
+          {
+            "ko": "키보드 설정 가이드 제공",
+            "en": "Keyboard setup guide available",
+            "source": "fictional"
+          }
+        ]
+      }
+    }
+  }
+}
