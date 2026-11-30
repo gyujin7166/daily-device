@@ -3,6 +3,8 @@ import { config } from 'dotenv';
 
 config({ path: '.env.local' });
 
+import { translateKeyboardSpecLine } from './data/reviewed-keyboard-specs';
+
 const prisma = new PrismaClient();
 
 const productDetailEnglishTitleByKorean: Record<string, string> = {
@@ -17,6 +19,9 @@ const productDetailEnglishTitleByKorean: Record<string, string> = {
   '기술 사양': 'Technical Specifications',
   '제품 크기': 'Product Size',
   '주요 기능': 'Key Features',
+  '배열과 키': 'Layout & Keys',
+  '연결과 전원': 'Connection & Power',
+  '디자인과 편의': 'Design & Convenience',
 };
 
 const productDetailEnglishSpecByKorean: Record<string, string> = {
@@ -75,6 +80,12 @@ const normalizeEnglishProductDetailSpecification = (
       parsed.map((item) => {
         if (typeof item !== 'string') {
           return item;
+        }
+
+        const keyboardSpecLine = translateKeyboardSpecLine(item);
+
+        if (keyboardSpecLine) {
+          return keyboardSpecLine;
         }
 
         const separatorIndex = item.indexOf(':');

@@ -23,6 +23,7 @@
 test-results/
 transparent/
 .tmp/
+/prisma/backups/
 
 # debug
 npm-debug.log*
