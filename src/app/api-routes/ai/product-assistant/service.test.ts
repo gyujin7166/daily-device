@@ -187,17 +187,35 @@ describe('getProductSearchCandidates', () => {
     },
   );
 
-  it('판매가와 필수 조건 검증 및 선호 정렬을 마친 뒤 12개를 반환한다', async () => {
-    const aboveBudget = Array.from({ length: 12 }, (_, index) =>
+  it('필터로 확인할 조건이 없으면 상품 15개를 모두 반환한다', async () => {
+    const items = Array.from({ length: 15 }, (_, index) => product(index + 1));
+    getProductsPage.mockResolvedValue({ items });
+
+    const candidates = await getProductSearchCandidates(
+      {
+        ...mapping,
+        hardRequirements: [],
+        preferences: [],
+        unmatchedHardRequirements: ['silent switches'],
+      },
+      noBudget,
+      'ko',
+    );
+
+    expect(candidates.map(({ id }) => id)).toEqual(items.map(({ id }) => id));
+  });
+
+  it('판매가와 필수 조건 검증 및 선호 정렬을 마친 뒤 20개를 반환한다', async () => {
+    const aboveBudget = Array.from({ length: 20 }, (_, index) =>
       product(index + 1, undefined, 120000, 0),
     );
-    const withinBudget = Array.from({ length: 13 }, (_, index) =>
-      product(index + 20),
+    const withinBudget = Array.from({ length: 21 }, (_, index) =>
+      product(index + 30),
     ).reverse();
     getProductsPage.mockResolvedValue({
       items: [
         ...aboveBudget,
-        product(13, { 2: [9] }),
+        product(21, { 2: [9] }),
         ...withinBudget,
         product(99, { 2: [9, 10], 4: [15] }),
       ],
@@ -210,7 +228,8 @@ describe('getProductSearchCandidates', () => {
     );
 
     expect(candidates.map(({ id }) => id)).toEqual([
-      99, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+      99,
+      ...Array.from({ length: 19 }, (_, index) => index + 30),
     ]);
   });
 });
