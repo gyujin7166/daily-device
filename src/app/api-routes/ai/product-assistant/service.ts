@@ -21,7 +21,8 @@ import { pickTranslation } from '@shared/lib/i18n/translation';
 
 import prisma from 'prisma/prismaClientSingleton';
 
-const MAX_PRODUCT_CANDIDATES = 12;
+// Larger than every category, so no product is left out before Gemini reads its specifications.
+const MAX_PRODUCT_CANDIDATES = 20;
 // Color names are offered in English as well so Gemini can match questions in either language.
 const CATALOG_TRANSLATION_LOCALE = 'en' satisfies Locale;
 
