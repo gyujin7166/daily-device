@@ -261,10 +261,12 @@ export function resolveProductSearchMapping(
     colors.map(({ requirement }) => requirement),
   );
   // Gemini reports these, but only required colors that nothing else verified count.
+  // It sometimes reports a layout such as "96배열", so a condition with a digit is not a color.
   const unavailableColors = [...new Set(draft.unavailableColors)].filter(
     (requirement) =>
       hardRequirements.unmatched.includes(requirement) &&
-      !colorRequirements.has(requirement),
+      !colorRequirements.has(requirement) &&
+      !/\d/.test(requirement),
   );
   const preferences = resolveConditions(
     intent.preferences,
