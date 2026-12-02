@@ -633,6 +633,50 @@ describe('POST /api/ai/product-assistant', () => {
     });
   });
 
+  it('Gemini가 필수 조건 목록에서 빠뜨린 색상도 질문에 있으면 필수 색상으로 검증한다', async () => {
+    mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
+    mocks.generateGeminiStructuredOutput
+      .mockResolvedValueOnce({
+        intent: { ...mouseIntent, hardRequirements: ['small hand size'] },
+        mappingDraft: {
+          ...mouseDraft,
+          hardRequirements: [
+            { requirement: 'small hand size', filterOptionId: 9 },
+          ],
+          colors: [
+            { requirement: '라일락', colorId: 7, match: 'exact' },
+            { requirement: 'not requested', colorId: 8, match: 'exact' },
+          ],
+        },
+      })
+      .mockResolvedValueOnce(mouseRecommendation);
+
+    const response = await POST(
+      createRequest({ prompt: '라일락 색상의 작은 크기의 마우스' }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.getProductsPage.mock.calls[0][6]).toEqual({ colorIds: [7] });
+    const recommendationInput = JSON.parse(
+      mocks.generateGeminiStructuredOutput.mock.calls[1][0].split(
+        '\n\nInput:\n',
+      )[1],
+    );
+    expect(recommendationInput.verifiedRequirements).toEqual([
+      'small hand size',
+      '라일락',
+    ]);
+    const { items } = await response.json();
+    expect(items.intent.hardRequirements).toEqual([
+      'small hand size',
+      '라일락',
+    ]);
+    expect(items.mapping).toMatchObject({
+      colors: [{ requirement: '라일락', colorId: 7, match: 'exact' }],
+      unmatchedHardRequirements: [],
+    });
+  });
+
   it('카탈로그에 없는 색상과 선호 색상은 후보 조회에 적용하지 않는다', async () => {
     mocks.generateGeminiStructuredOutput.mockResolvedValue({
       intent: {
