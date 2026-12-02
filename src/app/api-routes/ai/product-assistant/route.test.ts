@@ -791,6 +791,29 @@ describe('POST /api/ai/product-assistant', () => {
     });
   });
 
+  it('Gemini가 없는 색상으로 잘못 분류한 숫자 조건은 미확인 조건으로 남기고 상품을 찾는다', async () => {
+    mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
+    mocks.generateGeminiStructuredOutput
+      .mockResolvedValueOnce({
+        intent: {
+          ...mouseIntent,
+          hardRequirements: ['large hand size', '96배열'],
+        },
+        mappingDraft: { ...mouseDraft, unavailableColors: ['96배열'] },
+      })
+      .mockResolvedValueOnce(mouseRecommendation);
+
+    const response = await POST(createRequest({ prompt: '96배열 마우스' }));
+
+    expect(response.status).toBe(200);
+    const { items } = await response.json();
+    expect(items.candidates).toHaveLength(1);
+    expect(items.mapping).toMatchObject({
+      unavailableColors: [],
+      unmatchedHardRequirements: ['96배열'],
+    });
+  });
+
   it('일부 필수 색상만 없으면 남은 색상으로 추천하고 없는 색상은 충족한다고 말하지 않게 한다', async () => {
     mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
     mocks.generateGeminiStructuredOutput
