@@ -43,7 +43,7 @@ const SEARCH_ANALYSIS_INSTRUCTIONS = [
   'Choose the most specific catalog category that matches the product type. Use null for categoryId and empty selections if the type is unclear or has no matching category.',
   'Copy requirement strings exactly from their respective intent arrays into the mapping draft. Only select options whose filter categoryName equals the chosen category slug.',
   'The filter name and option label together must match the requested condition exactly in meaning. Leave conditions without an exact match out of the mapping draft so they remain unmatched.',
-  'Keep price bounds in intent.priceRange. Leave price conditions out of the mapping draft.',
+  'Keep price bounds only in intent.priceRange and the product type only in categoryHint. Leave both out of hardRequirements, preferences, and the mapping draft.',
   'Map each required color in hardRequirements to every catalog color with the same meaning in mappingDraft.colors with match "exact". Never select a filter option for a color.',
   'If no catalog color has the same meaning as a required color, map it to every catalog color in the same color family with match "similar", such as navy to blue. Do not choose a color that is only close in brightness or tone.',
   'If a required color has neither exact nor similar catalog colors, copy it into mappingDraft.unavailableColors. Leave color preferences out of the mapping draft.',
@@ -546,6 +546,20 @@ function addOmittedColorRequirements(
       };
 }
 
+const KRW_CURRENCY_NAMES = new Set(['krw', '원', 'won', '₩', '￦']);
+
+// Gemini often records a won budget as "원" or "won", and only "KRW" applies a budget.
+function normalizeKrwCurrency(
+  intent: ProductSearchIntent,
+): ProductSearchIntent {
+  const { currency } = intent.priceRange;
+  return currency !== null &&
+    currency !== 'KRW' &&
+    KRW_CURRENCY_NAMES.has(currency.trim().toLowerCase())
+    ? { ...intent, priceRange: { ...intent.priceRange, currency: 'KRW' } }
+    : intent;
+}
+
 export async function getProductAssistantResult(
   userQuestion: string,
   locale: Locale,
@@ -554,7 +568,7 @@ export async function getProductAssistantResult(
   const analysis = await analyzeProductSearchRequest(userQuestion, catalog);
   const { mappingDraft } = analysis;
   const intent = addOmittedColorRequirements(
-    analysis.intent,
+    normalizeKrwCurrency(analysis.intent),
     mappingDraft,
     userQuestion,
   );
