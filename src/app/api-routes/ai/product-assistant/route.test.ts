@@ -262,6 +262,9 @@ describe('POST /api/ai/product-assistant', () => {
     expect(prompt).toMatch(/lowercase English product type/i);
     expect(prompt).toMatch(/general purpose.*condition arrays empty/i);
     expect(prompt).toMatch(/without converting currency/i);
+    expect(prompt).toMatch(
+      /price bounds only in intent\.priceRange and the product type only in categoryHint.*out of hardRequirements, preferences/i,
+    );
     expect(prompt).toMatch(/same language as the user/i);
     expect(prompt).not.toMatch(/private-|injected-user-id|private@example/);
     const [recommendationPrompt, recommendationSchema, recommendationOptions] =
@@ -561,6 +564,51 @@ describe('POST /api/ai/product-assistant', () => {
       recommendation: mouseRecommendation,
     });
   });
+
+  it.each(['원', 'won', '₩', ' krw '])(
+    'Gemini가 적은 통화 값이 %j인 원화 예산도 후보에 적용한다',
+    async (currency) => {
+      mocks.getProductsPage.mockResolvedValue({
+        items: [catalogMouse, { ...catalogMouse, id: 21, discountedPrice: 1 }],
+      });
+      mocks.generateGeminiStructuredOutput
+        .mockResolvedValueOnce({
+          intent: {
+            ...mouseIntent,
+            priceRange: { min: null, max: 50000, currency },
+          },
+          mappingDraft: mouseDraft,
+        })
+        .mockResolvedValueOnce({
+          ...mouseRecommendation,
+          recommendations: [
+            { productId: 21, reason: '예산 안입니다.', specEvidence: [] },
+          ],
+        });
+
+      const response = await POST(
+        createRequest({ prompt: '5만 원 이하 큰 비대칭 마우스' }),
+      );
+
+      expect(response.status).toBe(200);
+      const recommendationInput = JSON.parse(
+        mocks.generateGeminiStructuredOutput.mock.calls[1][0].split(
+          '\n\nInput:\n',
+        )[1],
+      );
+      expect(recommendationInput.priceRangeApplied).toBe(true);
+      const { items } = await response.json();
+      // The UI shows the unapplied budget notice for any currency other than KRW.
+      expect(items.intent.priceRange).toEqual({
+        min: null,
+        max: 50000,
+        currency: 'KRW',
+      });
+      expect(items.candidates.map(({ id }: { id: number }) => id)).toEqual([
+        21,
+      ]);
+    },
+  );
 
   it('필수 색상을 카탈로그 색상으로 검증해 해당 색상 상품만 후보로 조회한다', async () => {
     const intent = {
