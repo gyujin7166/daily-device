@@ -22,6 +22,7 @@ export default function ProductRecommendationResult({
   const hasSimilarColors = mapping.colors.some(
     ({ match }) => match === 'similar',
   );
+  const hasSimilarOptions = mapping.similarOptions.length > 0;
   const getEmptyMessage = () => {
     if (!mapping.category) {
       return 'clarifyProductType';
@@ -55,6 +56,11 @@ export default function ProductRecommendationResult({
       {hasSimilarColors ? (
         <p className="mt-2 text-sm text-muted dark:text-dark-muted">
           {t('similarColors')}
+        </p>
+      ) : null}
+      {hasSimilarOptions ? (
+        <p className="mt-2 text-sm text-muted dark:text-dark-muted">
+          {t('similarOptions')}
         </p>
       ) : null}
       {hasUnavailableColors && hasAvailableColors ? (

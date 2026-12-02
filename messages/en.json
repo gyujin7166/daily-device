@@ -183,6 +183,7 @@
     "unverifiedRequirements": "Some requested conditions can't be verified from current product data, so the results use the conditions we can confirm.",
     "specEvidence": "Confirmed in specifications: {quotes}",
     "similarColors": "No products are listed in the requested color, so we searched for products in a similar color family.",
+    "similarOptions": "No products have the exact option you requested, so we searched for products with the nearest option.",
     "unavailableColors": "No products are listed in the requested color or a similar color family. Try asking again with a different color.",
     "partlyUnavailableColors": "Some requested colors have no products listed in the same or a similar color, so only products in the listed colors are included.",
     "unappliedBudget": "We only filter by budgets in Korean won. Your price range wasn't applied.",

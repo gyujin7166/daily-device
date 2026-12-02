@@ -7,7 +7,7 @@
  *
  * Gemini wording changes between runs, so each case checks only the structure
  * of the result: category, verified conditions, colors, unavailable colors,
- * unmatched conditions and whether the budget was applied.
+ * nearest options, unmatched conditions and whether the budget was applied.
  */
 import path from 'node:path';
 
@@ -34,6 +34,7 @@ type Expectation = {
   colors?: number;
   similarColors?: number;
   unavailableColors?: number;
+  similarOptions?: number;
   minMatchedPreferences?: number;
   hasUnmatched?: boolean;
   budgetApplied?: boolean;
@@ -92,6 +93,15 @@ const EVAL_CASES: EvalCase[] = [
       category: 'keyboards',
       minVerifiedFilters: 1,
       budgetApplied: true,
+    },
+  },
+  {
+    question: '75% 배열 블루투스 키보드',
+    expect: {
+      category: 'keyboards',
+      minVerifiedFilters: 1,
+      similarOptions: 1,
+      hasUnmatched: false,
     },
   },
   {
@@ -179,6 +189,12 @@ function getFailures(
       `expected ${expected.unavailableColors} unavailable color(s), got ${mapping.unavailableColors.length}`,
     );
   }
+  if (expected.similarOptions !== undefined) {
+    check(
+      mapping.similarOptions.length === expected.similarOptions,
+      `expected ${expected.similarOptions} similar option(s), got ${mapping.similarOptions.length}`,
+    );
+  }
   if (expected.minMatchedPreferences !== undefined) {
     check(
       mapping.preferences.length >= expected.minMatchedPreferences,
@@ -229,6 +245,10 @@ function printResult(result: ProductAssistantResult) {
     ...mapping.colors.map(
       ({ requirement, colorId, match, name_en }) =>
         `${requirement} (${match} color #${colorId} ${name_en})`,
+    ),
+    ...mapping.similarOptions.map(
+      ({ requirement, name_en }) =>
+        `${requirement} (nearest option ${name_en})`,
     ),
   ];
   const recommended = (recommendation?.recommendations ?? []).map(

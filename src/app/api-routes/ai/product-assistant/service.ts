@@ -43,6 +43,7 @@ const SEARCH_ANALYSIS_INSTRUCTIONS = [
   'Choose the most specific catalog category that matches the product type. Use null for categoryId and empty selections if the type is unclear or has no matching category.',
   'Copy requirement strings exactly from their respective intent arrays into the mapping draft. Only select options whose filter categoryName equals the chosen category slug.',
   'The filter name and option label together must match the requested condition exactly in meaning. Leave conditions without an exact match out of the mapping draft so they remain unmatched.',
+  'Map every condition with an exact option in mappingDraft.hardRequirements first. Only for a required condition left without an exact option, if one filter of the chosen category measures the same attribute on a scale, such as keyboard layout size, also add the one nearest option of that filter to mappingDraft.similarOptions, such as a 75% layout to a 65% layout. Leave similarOptions empty for conditions that no filter measures and for colors. In both lists, copy each filterOptionId exactly from the id of the chosen option in the catalog.',
   'Keep price bounds only in intent.priceRange and the product type only in categoryHint. Leave both out of hardRequirements, preferences, and the mapping draft.',
   'Map each required color in hardRequirements to every catalog color with the same meaning in mappingDraft.colors with match "exact". Never select a filter option for a color.',
   'If no catalog color has the same meaning as a required color, map it to every catalog color in the same color family with match "similar", such as navy to blue. Do not choose a color that is only close in brightness or tone.',
@@ -60,6 +61,7 @@ const RECOMMENDATION_INSTRUCTIONS = [
   'Prefer candidates whose specifications explicitly state more specCheckRequirements.',
   'Never claim a candidate satisfies any unmatchedHardRequirements unless its specEvidence cites that condition, and do not repeat the other ones in the answer or reasons. Use matchedPreferences as evidence of preferences and treat missing evidence as unknown.',
   'Candidates for each similarColors entry have the listed similar catalog color instead of the requested one. Never claim a candidate has the requested color. You may mention the similar color by name.',
+  'No product has the requested condition of a similarOptions entry, so its candidates have the listed nearest option instead. Never claim in answer or reason that a candidate meets the requested condition. In reason, name the nearest option the candidate has instead.',
   'Do not repeat warnings about unmatched or unverifiable requirements in the answer. The UI displays those warnings separately.',
   'The supplied candidates are valid database products. Do not say that no matching product information was found, no matching products exist, or the requested conditions cannot be satisfied.',
   'Do not infer specifications, availability, quality, durability, performance, or ergonomic advantages from missing information. Avoid strong comparisons when the data is insufficient.',
@@ -153,6 +155,10 @@ function analyzeProductSearchRequest(
 
 type MappedCondition = ProductSearchMapping['hardRequirements'][number];
 type OptionMatch = Omit<MappedCondition, 'requirement'>;
+type CategoryOption = Omit<
+  ProductSearchMapping['similarOptions'][number],
+  'requirement' | 'filterOptionId'
+>;
 
 // Spacing and % are written freely in Korean, e.g. "65배열" for "65% 배열".
 const normalizeLabel = (label: string) =>
@@ -161,13 +167,13 @@ const normalizeLabel = (label: string) =>
 function resolveConditions(
   requirements: string[],
   selections: ProductSearchMappingDraft['hardRequirements'],
-  filterIdsByOptionId: Map<number, number>,
+  categoryOptions: Map<number, CategoryOption>,
   optionsByLabel: Map<string, OptionMatch | null>,
 ) {
   const matches = new Map<string, MappedCondition>();
 
   for (const { requirement, filterOptionId } of selections) {
-    const filterId = filterIdsByOptionId.get(filterOptionId);
+    const filterId = categoryOptions.get(filterOptionId)?.filterId;
     if (filterId !== undefined && !matches.has(requirement)) {
       matches.set(requirement, { requirement, filterId, filterOptionId });
     }
@@ -215,6 +221,24 @@ function resolveColors(
   return colors;
 }
 
+// One nearest option per required condition that nothing else verified, from the chosen category only.
+function resolveSimilarOptions(
+  requirements: string[],
+  selections: ProductSearchMappingDraft['similarOptions'],
+  categoryOptions: Map<number, CategoryOption>,
+): ProductSearchMapping['similarOptions'] {
+  const remaining = new Set(requirements);
+  const similarOptions: ProductSearchMapping['similarOptions'] = [];
+
+  for (const { requirement, filterOptionId } of selections) {
+    const option = categoryOptions.get(filterOptionId);
+    if (!option || !remaining.delete(requirement)) continue;
+    similarOptions.push({ requirement, filterOptionId, ...option });
+  }
+
+  return similarOptions;
+}
+
 export function resolveProductSearchMapping(
   intent: ProductSearchIntent,
   draft: ProductSearchMappingDraft,
@@ -224,14 +248,15 @@ export function resolveProductSearchMapping(
     intent.categoryHint === null
       ? undefined
       : catalog.categories.find(({ id }) => id === draft.categoryId);
-  const filterIdsByOptionId = new Map<number, number>();
+  const categoryOptions = new Map<number, CategoryOption>();
   // A label shared by different options is ambiguous, so it is stored as null.
   const optionsByLabel = new Map<string, OptionMatch | null>();
 
   for (const filter of catalog.filters) {
     if (filter.categoryName !== category?.slug) continue;
     for (const option of filter.options) {
-      filterIdsByOptionId.set(option.id, filter.id);
+      const { name_ko, name_en } = option;
+      categoryOptions.set(option.id, { filterId: filter.id, name_ko, name_en });
 
       for (const label of new Set(
         [option.name_ko, option.name_en].map(normalizeLabel),
@@ -249,7 +274,7 @@ export function resolveProductSearchMapping(
   const hardRequirements = resolveConditions(
     intent.hardRequirements,
     draft.hardRequirements,
-    filterIdsByOptionId,
+    categoryOptions,
     optionsByLabel,
   );
   const colors = resolveColors(
@@ -268,10 +293,20 @@ export function resolveProductSearchMapping(
       !colorRequirements.has(requirement) &&
       !/\d/.test(requirement),
   );
+  const uncoveredRequirements = hardRequirements.unmatched.filter(
+    (requirement) =>
+      !colorRequirements.has(requirement) &&
+      !unavailableColors.includes(requirement),
+  );
+  const similarOptions = resolveSimilarOptions(
+    uncoveredRequirements,
+    draft.similarOptions,
+    categoryOptions,
+  );
   const preferences = resolveConditions(
     intent.preferences,
     draft.preferences,
-    filterIdsByOptionId,
+    categoryOptions,
     optionsByLabel,
   );
 
@@ -281,10 +316,10 @@ export function resolveProductSearchMapping(
     preferences: preferences.matched,
     colors,
     unavailableColors,
-    unmatchedHardRequirements: hardRequirements.unmatched.filter(
+    similarOptions,
+    unmatchedHardRequirements: uncoveredRequirements.filter(
       (requirement) =>
-        !colorRequirements.has(requirement) &&
-        !unavailableColors.includes(requirement),
+        !similarOptions.some((option) => option.requirement === requirement),
     ),
     unmatchedPreferences: preferences.unmatched,
   };
@@ -297,6 +332,7 @@ export async function getProductSearchCandidates(
     preferences,
     colors,
     unavailableColors,
+    similarOptions,
   }: ProductSearchMapping,
   { min, max, currency }: ProductSearchIntent['priceRange'],
   locale: Locale,
@@ -306,6 +342,8 @@ export async function getProductSearchCandidates(
     return [];
 
   const colorIds = [...new Set(colors.map(({ colorId }) => colorId))];
+  // A nearest option stands in for its condition, so candidates must have it.
+  const requiredOptions = [...hardRequirements, ...similarOptions];
 
   // Fetch the full narrowed set before checking exact options, sale prices and preferences.
   const { items } = await getProductsPage(
@@ -313,7 +351,7 @@ export async function getProductSearchCandidates(
     undefined,
     undefined,
     'relevance',
-    hardRequirements.map(({ filterOptionId }) => String(filterOptionId)),
+    requiredOptions.map(({ filterOptionId }) => String(filterOptionId)),
     {},
     // The product query keeps only products that have any of these colors.
     colorIds.length > 0 ? { colorIds } : {},
@@ -332,7 +370,7 @@ export async function getProductSearchCandidates(
     }: ProductSearchMapping['hardRequirements'][number]) =>
       product.filter.some((group) => group[filterId]?.includes(filterOptionId));
 
-    if (!hardRequirements.every(hasOption)) continue;
+    if (!requiredOptions.every(hasOption)) continue;
 
     const { discountedPrice } = product;
     if (
@@ -476,6 +514,13 @@ export async function getProductRecommendation(
         name_ko,
         name_en,
       })),
+    // Only the name in the answer language, since a Korean name can pull an English answer into Korean.
+    similarOptions: mapping.similarOptions.map(
+      ({ requirement, name_ko, name_en }) => ({
+        requirement,
+        name: locale === 'en' ? name_en : name_ko,
+      }),
+    ),
     unmatchedHardRequirements: [
       ...mapping.unmatchedHardRequirements,
       ...mapping.unavailableColors,
@@ -520,16 +565,16 @@ export async function getProductRecommendation(
   return { answer, recommendations: verifiedRecommendations };
 }
 
-// Gemini sometimes maps a color but leaves it out of hardRequirements. Such a color counts as
-// required only when the question itself contains it, so an invented color is still ignored.
-function addOmittedColorRequirements(
+// Gemini sometimes maps a color or a nearest option but leaves its condition out of hardRequirements.
+// It counts as required only when the question itself contains it, so an invented one is still ignored.
+function addOmittedRequirements(
   intent: ProductSearchIntent,
-  { colors }: ProductSearchMappingDraft,
+  { colors, similarOptions }: ProductSearchMappingDraft,
   userQuestion: string,
 ): ProductSearchIntent {
   const known = new Set([...intent.hardRequirements, ...intent.preferences]);
   const question = normalizeLabel(userQuestion);
-  const omitted = colors
+  const omitted = [...colors, ...similarOptions]
     .map(({ requirement }) => requirement)
     .filter((requirement) => {
       const label = normalizeLabel(requirement);
@@ -567,7 +612,7 @@ export async function getProductAssistantResult(
   const catalog = await getProductSearchCatalog();
   const analysis = await analyzeProductSearchRequest(userQuestion, catalog);
   const { mappingDraft } = analysis;
-  const intent = addOmittedColorRequirements(
+  const intent = addOmittedRequirements(
     normalizeKrwCurrency(analysis.intent),
     mappingDraft,
     userQuestion,
