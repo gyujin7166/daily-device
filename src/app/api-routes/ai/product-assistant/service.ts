@@ -520,14 +520,43 @@ export async function getProductRecommendation(
   return { answer, recommendations: verifiedRecommendations };
 }
 
+// Gemini sometimes maps a color but leaves it out of hardRequirements. Such a color counts as
+// required only when the question itself contains it, so an invented color is still ignored.
+function addOmittedColorRequirements(
+  intent: ProductSearchIntent,
+  { colors }: ProductSearchMappingDraft,
+  userQuestion: string,
+): ProductSearchIntent {
+  const known = new Set([...intent.hardRequirements, ...intent.preferences]);
+  const question = normalizeLabel(userQuestion);
+  const omitted = colors
+    .map(({ requirement }) => requirement)
+    .filter((requirement) => {
+      const label = normalizeLabel(requirement);
+      return (
+        !known.has(requirement) && label !== '' && question.includes(label)
+      );
+    });
+
+  return omitted.length === 0
+    ? intent
+    : {
+        ...intent,
+        hardRequirements: [...intent.hardRequirements, ...new Set(omitted)],
+      };
+}
+
 export async function getProductAssistantResult(
   userQuestion: string,
   locale: Locale,
 ): Promise<ProductAssistantResult> {
   const catalog = await getProductSearchCatalog();
-  const { intent, mappingDraft } = await analyzeProductSearchRequest(
+  const analysis = await analyzeProductSearchRequest(userQuestion, catalog);
+  const { mappingDraft } = analysis;
+  const intent = addOmittedColorRequirements(
+    analysis.intent,
+    mappingDraft,
     userQuestion,
-    catalog,
   );
   const mapping = resolveProductSearchMapping(intent, mappingDraft, catalog);
   const candidates = await getProductSearchCandidates(
