@@ -19,6 +19,12 @@ const mappedColorSchema = z.strictObject({
   name_en: z.string().min(1),
 });
 
+// The nearest option of a filter, for a required condition that no option matches exactly.
+const similarOptionSchema = mappedConditionSchema.extend({
+  name_ko: z.string().min(1),
+  name_en: z.string().min(1),
+});
+
 export const productSearchMappingSchema = z.strictObject({
   category: z
     .strictObject({ id: z.int().positive(), slug: z.string().min(1) })
@@ -28,6 +34,7 @@ export const productSearchMappingSchema = z.strictObject({
   colors: z.array(mappedColorSchema),
   // Required colors with no exact or similar catalog color.
   unavailableColors: z.array(z.string().min(1)),
+  similarOptions: z.array(similarOptionSchema),
   unmatchedHardRequirements: z.array(z.string().min(1)),
   unmatchedPreferences: z.array(z.string().min(1)),
 });
@@ -54,6 +61,7 @@ export const productSearchAnalysisSchema = z.strictObject({
     preferences: z.array(optionSelectionSchema),
     colors: z.array(colorSelectionSchema),
     unavailableColors: z.array(z.string().min(1)),
+    similarOptions: z.array(optionSelectionSchema),
   }),
 });
 

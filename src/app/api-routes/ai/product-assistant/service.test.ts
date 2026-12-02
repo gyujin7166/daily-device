@@ -23,6 +23,7 @@ const mapping: ProductSearchMapping = {
   ],
   colors: [],
   unavailableColors: [],
+  similarOptions: [],
   unmatchedHardRequirements: ['solar charging'],
   unmatchedPreferences: [],
 };

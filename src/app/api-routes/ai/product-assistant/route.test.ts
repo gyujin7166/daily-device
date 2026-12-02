@@ -87,6 +87,7 @@ const mouseDraft = {
   preferences: [],
   colors: [],
   unavailableColors: [],
+  similarOptions: [],
 };
 
 const catalogMouse = {
@@ -303,6 +304,7 @@ describe('POST /api/ai/product-assistant', () => {
       },
       verifiedRequirements: mouseIntent.hardRequirements,
       similarColors: [],
+      similarOptions: [],
       unmatchedHardRequirements: [],
       specCheckRequirements: [],
       priceRangeApplied: false,
@@ -390,6 +392,7 @@ describe('POST /api/ai/product-assistant', () => {
           preferences: [],
           colors: [],
           unavailableColors: [],
+          similarOptions: [],
           unmatchedHardRequirements: [],
           unmatchedPreferences: [],
         },
@@ -468,6 +471,7 @@ describe('POST /api/ai/product-assistant', () => {
         preferences: [],
         colors: [],
         unavailableColors: [],
+        similarOptions: [],
         unmatchedHardRequirements: mouseIntent.hardRequirements,
         unmatchedPreferences: [],
       });
@@ -545,6 +549,7 @@ describe('POST /api/ai/product-assistant', () => {
         ],
         colors: [],
         unavailableColors: [],
+        similarOptions: [],
         unmatchedHardRequirements: ['solar charging'],
         unmatchedPreferences: ['black color'],
       },
@@ -721,6 +726,38 @@ describe('POST /api/ai/product-assistant', () => {
     ]);
     expect(items.mapping).toMatchObject({
       colors: [{ requirement: '라일락', colorId: 7, match: 'exact' }],
+      unmatchedHardRequirements: [],
+    });
+  });
+
+  it('Gemini가 필수 조건 목록에서 빠뜨린 조건도 질문에 있으면 가장 가까운 옵션으로 조회한다', async () => {
+    mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
+    mocks.generateGeminiStructuredOutput
+      .mockResolvedValueOnce({
+        intent: { ...mouseIntent, hardRequirements: [], priority: [] },
+        mappingDraft: {
+          ...mouseDraft,
+          hardRequirements: [],
+          similarOptions: [
+            { requirement: '아주 큰 손', filterOptionId: 9 },
+            { requirement: 'not requested', filterOptionId: 15 },
+          ],
+        },
+      })
+      .mockResolvedValueOnce(mouseRecommendation);
+
+    const response = await POST(
+      createRequest({ prompt: '아주 큰 손에 맞는 마우스' }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.getProductsPage.mock.calls[0][4]).toEqual(['9']);
+    const { items } = await response.json();
+    expect(items.intent.hardRequirements).toEqual(['아주 큰 손']);
+    expect(items.mapping).toMatchObject({
+      similarOptions: [
+        { requirement: '아주 큰 손', filterId: 2, filterOptionId: 9 },
+      ],
       unmatchedHardRequirements: [],
     });
   });
@@ -1070,6 +1107,134 @@ describe('POST /api/ai/product-assistant', () => {
       unmatchedHardRequirements: ['75배열'],
     });
   });
+
+  it.each([
+    { locale: 'ko', name: '65% 배열' },
+    { locale: 'en', name: '65-percent' },
+  ])(
+    '정확한 옵션이 없는 필수 조건은 같은 필터의 가장 가까운 옵션으로 조회하고 추천 단계에 요청 언어의 옵션 이름으로 구분해 전달한다 (%j)',
+    async ({ locale, name }) => {
+      const keyboardOption = (
+        id: number,
+        filterId: number,
+        names: string[],
+      ) => ({
+        id,
+        name_en: names[0],
+        name_ko: names[1],
+        filterId,
+        categoryName: 'keyboards',
+      });
+      mocks.findFilters.mockResolvedValue([
+        {
+          id: 5,
+          name: '연결 방식',
+          categoryName: 'keyboards',
+          filterOption: [keyboardOption(16, 5, ['wireless', '무선'])],
+        },
+        {
+          id: 6,
+          name: '배열',
+          categoryName: 'keyboards',
+          filterOption: [
+            keyboardOption(40, 6, ['65-percent', '65% 배열']),
+            keyboardOption(41, 6, ['full-size', '풀배열']),
+          ],
+        },
+      ]);
+      const keyboard = (id: number, layoutOptionId: number) => ({
+        ...catalogMouse,
+        id,
+        slug: `keyboard-${id}`,
+        category: { id: 2, slug: 'keyboards', isVisible: true },
+        filter: [{ 5: [16], 6: [layoutOptionId] }],
+      });
+      mocks.getProductsPage.mockResolvedValue({
+        items: [keyboard(30, 40), keyboard(31, 41)],
+      });
+      mocks.generateGeminiStructuredOutput
+        .mockResolvedValueOnce({
+          intent: {
+            ...mouseIntent,
+            categoryHint: 'keyboard',
+            hardRequirements: ['wireless', '75% 배열', 'quiet'],
+            priority: ['75% 배열', 'wireless', 'quiet'],
+          },
+          mappingDraft: {
+            ...mouseDraft,
+            categoryId: 2,
+            hardRequirements: [{ requirement: 'wireless', filterOptionId: 16 }],
+            similarOptions: [
+              { requirement: '75% 배열', filterOptionId: 40 },
+              // Only the first nearest option of a condition is used.
+              { requirement: '75% 배열', filterOptionId: 41 },
+              // Already verified exactly.
+              { requirement: 'wireless', filterOptionId: 41 },
+              // Not requested.
+              { requirement: 'small size', filterOptionId: 40 },
+              // An option of another category.
+              { requirement: 'quiet', filterOptionId: 9 },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          ...mouseRecommendation,
+          recommendations: [
+            {
+              productId: 30,
+              reason: '75% 대신 65% 배열입니다.',
+              specEvidence: [],
+            },
+          ],
+        });
+
+      const response = await POST(
+        createRequest({ prompt: '조용한 75% 배열 무선 키보드', locale }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(mocks.getProductsPage.mock.calls[0][4]).toEqual(['16', '40']);
+      const analysisPrompt: string =
+        mocks.generateGeminiStructuredOutput.mock.calls[0][0];
+      expect(analysisPrompt).toMatch(
+        /without an exact option.*nearest option of that filter.*similarOptions/i,
+      );
+      const recommendationPrompt: string =
+        mocks.generateGeminiStructuredOutput.mock.calls[1][0];
+      expect(recommendationPrompt).toMatch(
+        /similarOptions.*never claim in answer or reason.*requested condition/i,
+      );
+      const recommendationInput = JSON.parse(
+        recommendationPrompt.split('\n\nInput:\n')[1],
+      );
+      expect(recommendationInput).toMatchObject({
+        verifiedRequirements: ['wireless'],
+        // A Korean name in an English request can pull the answer into Korean.
+        similarOptions: [{ requirement: '75% 배열', name }],
+        unmatchedHardRequirements: ['quiet'],
+        specCheckRequirements: ['quiet'],
+      });
+      const { items } = await response.json();
+      expect(items.candidates.map(({ id }: { id: number }) => id)).toEqual([
+        30,
+      ]);
+      expect(items.mapping).toMatchObject({
+        hardRequirements: [
+          { requirement: 'wireless', filterId: 5, filterOptionId: 16 },
+        ],
+        similarOptions: [
+          {
+            requirement: '75% 배열',
+            filterId: 6,
+            filterOptionId: 40,
+            name_ko: '65% 배열',
+            name_en: '65-percent',
+          },
+        ],
+        unmatchedHardRequirements: ['quiet'],
+      });
+    },
+  );
 
   it('이름이 일부만 같거나 여러 옵션과 겹치는 조건은 이름으로 검증하지 않는다', async () => {
     mocks.findFilters.mockResolvedValue([

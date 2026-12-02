@@ -47,6 +47,7 @@ function recommendationResponse(
         colors: [],
         unavailableColors: [],
         unmatchedHardRequirements: [],
+        similarOptions: [],
         unmatchedPreferences: [],
       },
       candidates: [
@@ -293,6 +294,7 @@ describe('AiProductAssistant', () => {
               colors: [],
               unavailableColors: [],
               unmatchedHardRequirements: [],
+              similarOptions: [],
               unmatchedPreferences: [],
             },
           }),
@@ -331,6 +333,7 @@ describe('AiProductAssistant', () => {
             colors: [],
             unavailableColors: [],
             unmatchedHardRequirements: ['solar charging'],
+            similarOptions: [],
             unmatchedPreferences: [],
           },
         }),
@@ -359,6 +362,7 @@ describe('AiProductAssistant', () => {
     hardRequirements: [],
     preferences: [],
     unmatchedHardRequirements: [],
+    similarOptions: [],
     unmatchedPreferences: [],
   };
   const lilac = { colorId: 7, name_ko: '라일락', name_en: 'Lilac' };
@@ -385,6 +389,38 @@ describe('AiProductAssistant', () => {
     expect(screen.getByText('Similar color choices')).toBeVisible();
     expect(
       screen.queryByText(t.partlyUnavailableColors),
+    ).not.toBeInTheDocument();
+  });
+
+  it('정확한 옵션이 없어 가장 가까운 옵션으로 찾은 결과임을 안내한다', async () => {
+    server.use(
+      http.post(endpoint, () =>
+        recommendationResponse('Nearest layout choices', {
+          mapping: {
+            ...colorMapping,
+            colors: [],
+            unavailableColors: [],
+            similarOptions: [
+              {
+                requirement: '75% 배열',
+                filterId: 6,
+                filterOptionId: 40,
+                name_ko: '65% 배열',
+                name_en: '65-percent',
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    const { user, input } = renderAssistant();
+    await user.type(input, '75% 배열 키보드');
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    expect(await screen.findByText(t.similarOptions)).toBeVisible();
+    expect(screen.getByText('Nearest layout choices')).toBeVisible();
+    expect(
+      screen.queryByText(t.unverifiedRequirements),
     ).not.toBeInTheDocument();
   });
 
@@ -442,6 +478,7 @@ describe('AiProductAssistant', () => {
     colors: [],
     unavailableColors: [],
     unmatchedHardRequirements: ['macOS support'],
+    similarOptions: [],
     unmatchedPreferences: [],
   };
   const macRecommendation = (

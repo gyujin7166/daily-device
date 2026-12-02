@@ -19,6 +19,7 @@ const mapping: ProductAssistantResult['mapping'] = {
   ],
   colors: [],
   unavailableColors: [],
+  similarOptions: [],
   unmatchedHardRequirements: [],
   unmatchedPreferences: [],
 };
