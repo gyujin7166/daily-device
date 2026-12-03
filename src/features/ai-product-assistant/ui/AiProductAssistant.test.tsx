@@ -314,6 +314,74 @@ describe('AiProductAssistant', () => {
     },
   );
 
+  const noConditionIntent = {
+    categoryHint: 'mouse',
+    hardRequirements: [],
+    preferences: [],
+    priority: [],
+    priceRange: { min: null, max: null, currency: null },
+    summary: 'Internal intent summary',
+  };
+
+  it.each([
+    { case: '조건이 없으면', intent: noConditionIntent, shown: true },
+    {
+      case: '필수 조건이 있으면',
+      intent: { ...noConditionIntent, hardRequirements: ['large hand size'] },
+      shown: false,
+    },
+    {
+      case: '선호 조건만 있어도',
+      intent: { ...noConditionIntent, preferences: ['asymmetric shape'] },
+      shown: false,
+    },
+    {
+      case: '예산만 있어도',
+      intent: {
+        ...noConditionIntent,
+        priceRange: { min: null, max: 50000, currency: 'KRW' },
+      },
+      shown: false,
+    },
+  ])(
+    '$case 조건 없이 추천했다는 안내 표시 여부가 $shown이다',
+    async ({ intent, shown }) => {
+      server.use(
+        http.post(endpoint, () =>
+          recommendationResponse('Picked choices', { intent }),
+        ),
+      );
+      const { user, input } = renderAssistant();
+      await user.type(input, '마우스 추천해줘');
+      await user.click(screen.getByRole('button', { name: t.submit }));
+
+      expect(await screen.findByText('Picked choices')).toBeVisible();
+      if (shown) {
+        expect(screen.getByText(t.noConditions)).toBeVisible();
+      } else {
+        expect(screen.queryByText(t.noConditions)).not.toBeInTheDocument();
+      }
+    },
+  );
+
+  it('조건이 없어도 추천 결과가 없으면 조건 없음 안내 대신 결과 없음 안내만 표시한다', async () => {
+    server.use(
+      http.post(endpoint, () =>
+        recommendationResponse('Unused answer', {
+          intent: noConditionIntent,
+          candidates: [],
+          recommendation: null,
+        }),
+      ),
+    );
+    const { user, input } = renderAssistant();
+    await user.type(input, '마우스 추천해줘');
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    expect(await screen.findByText(t.noCandidates)).toBeVisible();
+    expect(screen.queryByText(t.noConditions)).not.toBeInTheDocument();
+  });
+
   it('미확인 조건과 적용되지 않은 비원화 가격을 안내한다', async () => {
     server.use(
       http.post(endpoint, () =>

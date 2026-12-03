@@ -17,6 +17,12 @@ export default function ProductRecommendationResult({
   const { min, max, currency } = intent.priceRange;
   const showUnappliedBudget =
     currency !== 'KRW' && (min !== null || max !== null);
+  // Without any condition the picks were not checked against anything, so the user is told so.
+  const hasNoConditions =
+    intent.hardRequirements.length === 0 &&
+    intent.preferences.length === 0 &&
+    min === null &&
+    max === null;
   const hasUnavailableColors = mapping.unavailableColors.length > 0;
   const hasAvailableColors = mapping.colors.length > 0;
   const hasSimilarColors = mapping.colors.some(
@@ -53,6 +59,11 @@ export default function ProductRecommendationResult({
       <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-ink dark:text-surface">
         {recommendation?.answer ?? t(getEmptyMessage())}
       </p>
+      {recommendation && hasNoConditions ? (
+        <p className="mt-2 text-sm text-muted dark:text-dark-muted">
+          {t('noConditions')}
+        </p>
+      ) : null}
       {hasSimilarColors ? (
         <p className="mt-2 text-sm text-muted dark:text-dark-muted">
           {t('similarColors')}
