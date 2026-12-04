@@ -1123,6 +1123,68 @@ describe('POST /api/ai/product-assistant', () => {
     });
   });
 
+  it('상품 종류가 붙은 조건은 상품 종류를 뺀 이름의 옵션으로 검증한다', async () => {
+    mocks.generateGeminiStructuredOutput.mockResolvedValue({
+      intent: {
+        ...mouseIntent,
+        categoryHint: 'keyboard',
+        hardRequirements: ['wireless keyboard', '무선키보드'],
+        priority: ['wireless keyboard', '무선키보드'],
+      },
+      mappingDraft: {
+        ...mouseDraft,
+        categoryId: 2,
+        hardRequirements: [],
+        similarOptions: [
+          { requirement: 'wireless keyboard', filterOptionId: 16 },
+        ],
+      },
+    });
+
+    const response = await POST(createRequest({ prompt: '무선 키보드' }));
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).items.mapping).toMatchObject({
+      hardRequirements: [
+        { requirement: 'wireless keyboard', filterId: 5, filterOptionId: 16 },
+        { requirement: '무선키보드', filterId: 5, filterOptionId: 16 },
+      ],
+      similarOptions: [],
+      unmatchedHardRequirements: [],
+    });
+  });
+
+  it('상품 종류만으로 된 조건은 조건에서 뺀다', async () => {
+    mocks.generateGeminiStructuredOutput.mockResolvedValue({
+      intent: {
+        ...mouseIntent,
+        categoryHint: 'keyboard',
+        hardRequirements: ['Keyboards', 'wireless'],
+        preferences: ['키보드'],
+        priority: ['Keyboards', 'wireless', '키보드'],
+      },
+      mappingDraft: {
+        ...mouseDraft,
+        categoryId: 2,
+        hardRequirements: [{ requirement: 'wireless', filterOptionId: 16 }],
+      },
+    });
+
+    const response = await POST(createRequest({ prompt: '무선 키보드' }));
+
+    expect(response.status).toBe(200);
+    const { intent, mapping } = (await response.json()).items;
+    expect(intent).toMatchObject({
+      hardRequirements: ['wireless'],
+      preferences: [],
+      priority: ['wireless'],
+    });
+    expect(mapping).toMatchObject({
+      unmatchedHardRequirements: [],
+      unmatchedPreferences: [],
+    });
+  });
+
   it.each([
     { locale: 'ko', name: '65% 배열' },
     { locale: 'en', name: '65%' },
