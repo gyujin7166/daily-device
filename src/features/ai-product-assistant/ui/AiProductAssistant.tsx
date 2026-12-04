@@ -12,6 +12,7 @@ import Button from '@shared/ui/Button/Button';
 import { askProductAssistant } from '../api/productAssistant';
 import { MAX_PRODUCT_ASSISTANT_PROMPT_LENGTH } from '../model/constants';
 
+import ConditionSuggestionList from './ConditionSuggestionList';
 import ProductRecommendationResult from './ProductRecommendationResult';
 
 export default function AiProductAssistant() {
@@ -19,6 +20,7 @@ export default function AiProductAssistant() {
   const locale = useLocale();
   const id = useId();
   const isRequestingRef = useRef(false);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState('');
   const { mutate, data, error, isPending } = useMutation({
     mutationFn: askProductAssistant,
@@ -35,6 +37,20 @@ export default function AiProductAssistant() {
     if (status === 401) return t('loginRequired');
     if (status === 429) return t('rateLimited');
     return t('error');
+  };
+
+  // The condition is only added to the question, so the user sees what is sent before asking again.
+  const handleConditionSelect = (condition: string) => {
+    const nextPrompt = question ? `${question} ${condition}` : condition;
+
+    if (
+      !question.includes(condition) &&
+      nextPrompt.length <= MAX_PRODUCT_ASSISTANT_PROMPT_LENGTH
+    ) {
+      setPrompt(nextPrompt);
+    }
+
+    promptRef.current?.focus();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -78,6 +94,7 @@ export default function AiProductAssistant() {
           {t('promptLabel')}
         </label>
         <textarea
+          ref={promptRef}
           id={`${id}-prompt`}
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
@@ -125,6 +142,12 @@ export default function AiProductAssistant() {
         ) : null}
         {data ? <ProductRecommendationResult {...data} /> : null}
       </div>
+      {data ? (
+        <ConditionSuggestionList
+          {...data.conditionSuggestions}
+          onSelect={handleConditionSelect}
+        />
+      ) : null}
     </section>
   );
 }

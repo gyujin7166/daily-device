@@ -2,10 +2,14 @@ import 'server-only';
 
 import { getProductsPage } from '@app/api-routes/products/service';
 
-import type { ProductAssistantResult } from '@features/ai-product-assistant/model/productAssistantResult';
+import type {
+  ConditionSuggestions,
+  ProductAssistantResult,
+} from '@features/ai-product-assistant/model/productAssistantResult';
 import { productRecommendationSchema } from '@features/ai-product-assistant/model/productRecommendation';
 import type { ProductRecommendation } from '@features/ai-product-assistant/model/productRecommendation';
 import type { ProductSearchCandidate } from '@features/ai-product-assistant/model/productSearchCandidate';
+import { hasNoSearchConditions } from '@features/ai-product-assistant/model/productSearchIntent';
 import type { ProductSearchIntent } from '@features/ai-product-assistant/model/productSearchIntent';
 import { productSearchAnalysisSchema } from '@features/ai-product-assistant/model/productSearchMapping';
 import type {
@@ -25,6 +29,8 @@ import prisma from 'prisma/prismaClientSingleton';
 const MAX_PRODUCT_CANDIDATES = 20;
 // Color names are offered in English as well so Gemini can match questions in either language.
 const CATALOG_TRANSLATION_LOCALE = 'en' satisfies Locale;
+// Its options are internal product lines that users do not ask for, so they are not suggested.
+const PRODUCT_LINE_FILTER_NAME = '제품 라인';
 
 const SEARCH_ANALYSIS_INSTRUCTIONS = [
   'Extract a product search intent and a mapping draft from the user question and the catalog.',
@@ -71,21 +77,46 @@ const RECOMMENDATION_INSTRUCTIONS = [
 ].join('\n');
 
 export async function getProductSearchCatalog() {
-  const categories = await prisma.productCategory.findMany({
+  const categoryRows = await prisma.productCategory.findMany({
     // Match the public category tree: visible roots and their visible children.
     where: {
       isVisible: true,
       OR: [{ parentId: null }, { parent: { parentId: null, isVisible: true } }],
     },
-    select: { id: true, slug: true, name_en: true, name_ko: true },
+    select: {
+      id: true,
+      slug: true,
+      name_en: true,
+      name_ko: true,
+      // name_en is close to the slug, so the English display name comes from the translation.
+      translations: {
+        where: { locale: CATALOG_TRANSLATION_LOCALE },
+        select: { name: true },
+      },
+    },
     orderBy: { id: 'asc' },
   });
+  // The analysis prompt gets the same fields as before, so Gemini sees an unchanged catalog.
+  const categories = categoryRows.map(({ id, slug, name_en, name_ko }) => ({
+    id,
+    slug,
+    name_en,
+    name_ko,
+  }));
+  const categoryDisplayNames = new Map(
+    categoryRows.map(({ id, name_en, translations }) => [
+      id,
+      translations[0]?.name ?? name_en,
+    ]),
+  );
 
   if (categories.length === 0) {
     return {
       categories,
       filters: [],
       colors: [],
+      categoryDisplayNames,
+      filterDisplayNames: new Map<number, string>(),
       optionDisplayNames: new Map<number, string>(),
     };
   }
@@ -96,6 +127,10 @@ export async function getProductSearchCatalog() {
       id: true,
       name: true,
       categoryName: true,
+      translations: {
+        where: { locale: CATALOG_TRANSLATION_LOCALE },
+        select: { name: true },
+      },
       filterOption: {
         select: {
           id: true,
@@ -147,6 +182,13 @@ export async function getProductSearchCatalog() {
       name_ko: name,
       name_en: translations[0]?.name ?? name,
     })),
+    categoryDisplayNames,
+    filterDisplayNames: new Map(
+      filters.map(({ id, name, translations }) => [
+        id,
+        translations[0]?.name ?? name,
+      ]),
+    ),
     // Kept out of the analysis prompt: Gemini mixed up option IDs when the catalog showed these names.
     optionDisplayNames: new Map(
       filters.flatMap(({ filterOption }) =>
@@ -692,6 +734,58 @@ function normalizeKrwCurrency(
     : intent;
 }
 
+function getConditionSuggestions(
+  intent: ProductSearchIntent,
+  { category }: ProductSearchMapping,
+  recommendation: ProductRecommendation | null,
+  catalog: ProductSearchCatalog,
+  locale: Locale,
+): ConditionSuggestions {
+  const isEnglish = locale === 'en';
+
+  if (!category) {
+    // Parent categories have no filters, and Gemini picks only the categories below them.
+    const slugsWithFilters = new Set(
+      catalog.filters.map(({ categoryName }) => categoryName),
+    );
+
+    return {
+      categories: catalog.categories
+        .filter(({ slug }) => slugsWithFilters.has(slug))
+        .map(({ id, name_en, name_ko }) =>
+          isEnglish
+            ? (catalog.categoryDisplayNames.get(id) ?? name_en)
+            : name_ko,
+        ),
+      filters: [],
+    };
+  }
+
+  if (!recommendation || !hasNoSearchConditions(intent)) {
+    return { categories: [], filters: [] };
+  }
+
+  return {
+    categories: [],
+    filters: catalog.filters
+      .filter(
+        ({ categoryName, name, options }) =>
+          categoryName === category.slug &&
+          name !== PRODUCT_LINE_FILTER_NAME &&
+          // A filter with one option narrows nothing.
+          options.length > 1,
+      )
+      .map(({ id, name, options }) => ({
+        name: isEnglish ? (catalog.filterDisplayNames.get(id) ?? name) : name,
+        options: options.map((option) =>
+          isEnglish
+            ? (catalog.optionDisplayNames.get(option.id) ?? option.name_en)
+            : option.name_ko,
+        ),
+      })),
+  };
+}
+
 export async function getProductAssistantResult(
   userQuestion: string,
   locale: Locale,
@@ -722,5 +816,17 @@ export async function getProductAssistantResult(
     locale,
   );
 
-  return { intent, mapping, candidates, recommendation };
+  return {
+    intent,
+    mapping,
+    candidates,
+    recommendation,
+    conditionSuggestions: getConditionSuggestions(
+      intent,
+      mapping,
+      recommendation,
+      catalog,
+      locale,
+    ),
+  };
 }
