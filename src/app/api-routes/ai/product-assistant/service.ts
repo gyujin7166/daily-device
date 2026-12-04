@@ -82,7 +82,12 @@ export async function getProductSearchCatalog() {
   });
 
   if (categories.length === 0) {
-    return { categories, filters: [], colors: [] };
+    return {
+      categories,
+      filters: [],
+      colors: [],
+      optionDisplayNames: new Map<number, string>(),
+    };
   }
 
   const filters = await prisma.filter.findMany({
@@ -98,6 +103,11 @@ export async function getProductSearchCatalog() {
           name_ko: true,
           categoryName: true,
           filterId: true,
+          // name_en is the value in filter URLs, so the English display name comes from the translation.
+          translations: {
+            where: { locale: CATALOG_TRANSLATION_LOCALE },
+            select: { name: true },
+          },
         },
         orderBy: { id: 'asc' },
       },
@@ -137,6 +147,15 @@ export async function getProductSearchCatalog() {
       name_ko: name,
       name_en: translations[0]?.name ?? name,
     })),
+    // Kept out of the analysis prompt: Gemini mixed up option IDs when the catalog showed these names.
+    optionDisplayNames: new Map(
+      filters.flatMap(({ filterOption }) =>
+        filterOption.map(({ id, name_en, translations }) => [
+          id,
+          translations[0]?.name ?? name_en,
+        ]),
+      ),
+    ),
   };
 }
 
@@ -144,10 +163,10 @@ type ProductSearchCatalog = Awaited<ReturnType<typeof getProductSearchCatalog>>;
 
 function analyzeProductSearchRequest(
   userQuestion: string,
-  catalog: ProductSearchCatalog,
+  { categories, filters, colors }: ProductSearchCatalog,
 ) {
   return generateGeminiStructuredOutput(
-    `${SEARCH_ANALYSIS_INSTRUCTIONS}\n\nCatalog:\n${JSON.stringify(catalog)}\n\nUser question:\n${userQuestion}`,
+    `${SEARCH_ANALYSIS_INSTRUCTIONS}\n\nCatalog:\n${JSON.stringify({ categories, filters, colors })}\n\nUser question:\n${userQuestion}`,
     productSearchAnalysisSchema,
     { thinkingLevel: 'low' },
   );
@@ -255,11 +274,16 @@ export function resolveProductSearchMapping(
   for (const filter of catalog.filters) {
     if (filter.categoryName !== category?.slug) continue;
     for (const option of filter.options) {
-      const { name_ko, name_en } = option;
-      categoryOptions.set(option.id, { filterId: filter.id, name_ko, name_en });
+      const displayName =
+        catalog.optionDisplayNames.get(option.id) ?? option.name_en;
+      categoryOptions.set(option.id, {
+        filterId: filter.id,
+        name_ko: option.name_ko,
+        name_en: displayName,
+      });
 
       for (const label of new Set(
-        [option.name_ko, option.name_en].map(normalizeLabel),
+        [option.name_ko, option.name_en, displayName].map(normalizeLabel),
       )) {
         optionsByLabel.set(
           label,
