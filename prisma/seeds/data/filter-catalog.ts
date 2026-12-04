@@ -33,6 +33,13 @@ export const keyboardLayoutFilter: FilterCatalogFilterSeed = {
   ],
 };
 
+// The specifications of every earphone state a Bluetooth connection and no
+// other, so this filter offers only the option they all have.
+export const earphoneConnectionFilter: FilterCatalogFilterSeed = {
+  name: '연결 방식',
+  options: [{ name_ko: 'Bluetooth', name_en: 'bluetooth' }],
+};
+
 // The options of these two come from the reviewed keyboard-specs.json.
 export const keyboardConnectionFilter: FilterCatalogFilterSeed = {
   name: '연결 방식',
@@ -135,14 +142,7 @@ const baseFilterCatalog: FilterCatalogCategorySeed[] = [
   {
     categoryName: 'earphones',
     filters: [
-      {
-        name: '연결 방식',
-        options: [
-          { name_ko: 'Bluetooth', name_en: 'bluetooth' },
-          { name_ko: 'USB-C', name_en: 'usb-c' },
-          { name_ko: '무선 충전', name_en: 'wireless-charging' },
-        ],
-      },
+      earphoneConnectionFilter,
       {
         name: '착용 형태',
         options: [
