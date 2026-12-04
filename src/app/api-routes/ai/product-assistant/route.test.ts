@@ -128,6 +128,7 @@ describe('POST /api/ai/product-assistant', () => {
         ...option,
         filterId: filter.id,
         categoryName: filter.categoryName,
+        translations: [],
       })),
     }));
     filterRows[0].filterOption.push({
@@ -136,6 +137,7 @@ describe('POST /api/ai/product-assistant', () => {
       name_ko: '다른 카테고리',
       filterId: 2,
       categoryName: 'keyboards',
+      translations: [],
     });
     mocks.findFilters.mockResolvedValue(filterRows);
     // The English translation is missing for graphite, so the catalog falls back to the base name.
@@ -346,6 +348,10 @@ describe('POST /api/ai/product-assistant', () => {
               name_ko: true,
               categoryName: true,
               filterId: true,
+              translations: {
+                where: { locale: 'en' },
+                select: { name: true },
+              },
             },
           }),
         },
@@ -1083,6 +1089,7 @@ describe('POST /api/ai/product-assistant', () => {
             name_ko: '65% 배열',
             filterId: 6,
             categoryName: 'keyboards',
+            translations: [{ name: '65%' }],
           },
         ],
       },
@@ -1091,10 +1098,16 @@ describe('POST /api/ai/product-assistant', () => {
       intent: {
         ...mouseIntent,
         categoryHint: 'keyboard',
-        hardRequirements: ['65배열', '75배열'],
-        priority: ['65배열', '75배열'],
+        hardRequirements: ['65배열', '75배열', '65 %'],
+        priority: ['65배열', '75배열', '65 %'],
       },
-      mappingDraft: { ...mouseDraft, categoryId: 2, hardRequirements: [] },
+      mappingDraft: {
+        ...mouseDraft,
+        categoryId: 2,
+        hardRequirements: [],
+        // The English name matches exactly, so this is not a nearest option.
+        similarOptions: [{ requirement: '65 %', filterOptionId: 40 }],
+      },
     });
 
     const response = await POST(createRequest({ prompt: '65배열 키보드' }));
@@ -1103,14 +1116,16 @@ describe('POST /api/ai/product-assistant', () => {
     expect((await response.json()).items.mapping).toMatchObject({
       hardRequirements: [
         { requirement: '65배열', filterId: 6, filterOptionId: 40 },
+        { requirement: '65 %', filterId: 6, filterOptionId: 40 },
       ],
+      similarOptions: [],
       unmatchedHardRequirements: ['75배열'],
     });
   });
 
   it.each([
     { locale: 'ko', name: '65% 배열' },
-    { locale: 'en', name: '65-percent' },
+    { locale: 'en', name: '65%' },
   ])(
     '정확한 옵션이 없는 필수 조건은 같은 필터의 가장 가까운 옵션으로 조회하고 추천 단계에 요청 언어의 옵션 이름으로 구분해 전달한다 (%j)',
     async ({ locale, name }) => {
@@ -1124,6 +1139,7 @@ describe('POST /api/ai/product-assistant', () => {
         name_ko: names[1],
         filterId,
         categoryName: 'keyboards',
+        translations: names[2] ? [{ name: names[2] }] : [],
       });
       mocks.findFilters.mockResolvedValue([
         {
@@ -1137,7 +1153,8 @@ describe('POST /api/ai/product-assistant', () => {
           name: '배열',
           categoryName: 'keyboards',
           filterOption: [
-            keyboardOption(40, 6, ['65-percent', '65% 배열']),
+            // The display name differs from the URL value in name_en.
+            keyboardOption(40, 6, ['65-percent', '65% 배열', '65%']),
             keyboardOption(41, 6, ['full-size', '풀배열']),
           ],
         },
@@ -1199,6 +1216,18 @@ describe('POST /api/ai/product-assistant', () => {
       expect(analysisPrompt).toMatch(
         /without an exact option.*nearest option of that filter.*similarOptions/i,
       );
+      // Gemini mixed up option IDs when the catalog showed the display names.
+      const catalog = JSON.parse(
+        analysisPrompt
+          .split('\n\nCatalog:\n')[1]
+          .split('\n\nUser question:')[0],
+      );
+      expect(Object.keys(catalog)).toEqual(['categories', 'filters', 'colors']);
+      expect(catalog.filters[1].options[0]).toEqual({
+        id: 40,
+        name_en: '65-percent',
+        name_ko: '65% 배열',
+      });
       const recommendationPrompt: string =
         mocks.generateGeminiStructuredOutput.mock.calls[1][0];
       expect(recommendationPrompt).toMatch(
@@ -1228,7 +1257,7 @@ describe('POST /api/ai/product-assistant', () => {
             filterId: 6,
             filterOptionId: 40,
             name_ko: '65% 배열',
-            name_en: '65-percent',
+            name_en: '65%',
           },
         ],
         unmatchedHardRequirements: ['quiet'],
@@ -1249,6 +1278,7 @@ describe('POST /api/ai/product-assistant', () => {
             name_ko: '기타',
             filterId: index + 2,
             categoryName: 'mice',
+            translations: [],
           },
         ],
       })),
@@ -1263,6 +1293,7 @@ describe('POST /api/ai/product-assistant', () => {
             name_ko: '큼',
             filterId: 5,
             categoryName: 'mice',
+            translations: [],
           },
         ],
       },
