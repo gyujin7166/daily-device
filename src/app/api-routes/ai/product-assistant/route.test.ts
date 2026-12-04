@@ -119,11 +119,14 @@ const createRequest = (body: unknown) =>
 describe('POST /api/ai/product-assistant', () => {
   beforeEach(() => {
     mocks.getRequiredUserId.mockResolvedValue('private-user-id');
-    mocks.findCategories.mockResolvedValue(categories);
+    mocks.findCategories.mockResolvedValue(
+      categories.map((category) => ({ ...category, translations: [] })),
+    );
     mocks.getProductsPage.mockResolvedValue({ items: [] });
     mocks.findProductDetails.mockReset().mockResolvedValue([]);
     const filterRows = filters.map(({ options, ...filter }) => ({
       ...filter,
+      translations: [],
       filterOption: options.map((option) => ({
         ...option,
         filterId: filter.id,
@@ -331,7 +334,16 @@ describe('POST /api/ai/product-assistant', () => {
             { parent: { parentId: null, isVisible: true } },
           ],
         },
-        select: { id: true, slug: true, name_en: true, name_ko: true },
+        select: {
+          id: true,
+          slug: true,
+          name_en: true,
+          name_ko: true,
+          translations: {
+            where: { locale: 'en' },
+            select: { name: true },
+          },
+        },
       }),
     );
     expect(mocks.findFilters).toHaveBeenCalledExactlyOnceWith(
@@ -341,6 +353,10 @@ describe('POST /api/ai/product-assistant', () => {
           id: true,
           name: true,
           categoryName: true,
+          translations: {
+            where: { locale: 'en' },
+            select: { name: true },
+          },
           filterOption: expect.objectContaining({
             select: {
               id: true,
@@ -416,6 +432,7 @@ describe('POST /api/ai/product-assistant', () => {
           },
         ],
         recommendation: mouseRecommendation,
+        conditionSuggestions: { categories: [], filters: [] },
       },
       message: API_MESSAGE.SUCCESS,
     });
@@ -573,6 +590,7 @@ describe('POST /api/ai/product-assistant', () => {
         },
       ],
       recommendation: mouseRecommendation,
+      conditionSuggestions: { categories: [], filters: [] },
     });
   });
 
@@ -1082,6 +1100,7 @@ describe('POST /api/ai/product-assistant', () => {
         id: 6,
         name: '배열',
         categoryName: 'keyboards',
+        translations: [],
         filterOption: [
           {
             id: 40,
@@ -1186,6 +1205,134 @@ describe('POST /api/ai/product-assistant', () => {
   });
 
   it.each([
+    { locale: 'ko', categories: ['마우스', '키보드'] },
+    { locale: 'en', categories: ['Mice', 'Keyboards'] },
+  ])(
+    '상품 종류를 찾지 못하면 고를 수 있는 상품 종류를 요청 언어로 제안한다 (%j)',
+    async ({ locale, categories: categoryNames }) => {
+      mocks.findCategories.mockResolvedValue([
+        // name_en is close to the slug, so the English name comes from the translation.
+        { ...categories[0], name_en: 'mice', translations: [{ name: 'Mice' }] },
+        { ...categories[1], translations: [] },
+        // A parent category has no filters, so it is not offered.
+        {
+          id: 3,
+          slug: 'audio',
+          name_en: 'audio',
+          name_ko: '오디오',
+          translations: [{ name: 'Audio' }],
+        },
+      ]);
+      mocks.generateGeminiStructuredOutput.mockResolvedValue({
+        intent: {
+          ...mouseIntent,
+          categoryHint: null,
+          hardRequirements: [],
+          priority: [],
+        },
+        mappingDraft: { ...mouseDraft, categoryId: null, hardRequirements: [] },
+      });
+
+      const response = await POST(
+        createRequest({ prompt: '선물로 좋은 거 추천해줘', locale }),
+      );
+
+      expect(response.status).toBe(200);
+      expect((await response.json()).items.conditionSuggestions).toEqual({
+        categories: categoryNames,
+        filters: [],
+      });
+    },
+  );
+
+  it.each([
+    {
+      locale: 'ko',
+      filters: [{ name: '손 크기', options: ['큼', '작음'] }],
+    },
+    {
+      locale: 'en',
+      filters: [{ name: 'Hand size', options: ['Large', 'Small'] }],
+    },
+  ])(
+    '조건 없이 추천하면 그 상품 종류의 필터 옵션을 요청 언어로 제안한다 (%j)',
+    async ({ locale, filters: suggestedFilters }) => {
+      const filterRow = (
+        id: number,
+        name: string,
+        translation: string,
+        options: { id: number; names: string[] }[],
+      ) => ({
+        id,
+        name,
+        categoryName: 'mice',
+        translations: [{ name: translation }],
+        filterOption: options.map(({ id: optionId, names }) => ({
+          id: optionId,
+          name_en: names[0],
+          name_ko: names[1],
+          filterId: id,
+          categoryName: 'mice',
+          translations: [{ name: names[2] }],
+        })),
+      });
+      mocks.findFilters.mockResolvedValue([
+        // Product lines are internal names that users do not ask for.
+        filterRow(1, '제품 라인', 'Product line', [
+          { id: 3, names: ['everyday-line', '데일리 라인', 'Everyday Line'] },
+          { id: 4, names: ['business-series', '비즈니스 라인', 'Business'] },
+        ]),
+        filterRow(2, '손 크기', 'Hand size', [
+          { id: 9, names: ['large', '큼', 'Large'] },
+          { id: 10, names: ['small', '작음', 'Small'] },
+        ]),
+        // Every product has the only option, so it narrows nothing.
+        filterRow(4, '모양', 'Shape', [
+          { id: 15, names: ['asymmetric', '비대칭', 'Asymmetric'] },
+        ]),
+      ]);
+      mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
+      mocks.generateGeminiStructuredOutput
+        .mockResolvedValueOnce({
+          intent: {
+            ...mouseIntent,
+            hardRequirements: [],
+            priority: [],
+          },
+          mappingDraft: { ...mouseDraft, hardRequirements: [] },
+        })
+        .mockResolvedValueOnce(mouseRecommendation);
+
+      const response = await POST(
+        createRequest({ prompt: '마우스 추천해줘', locale }),
+      );
+
+      expect(response.status).toBe(200);
+      expect((await response.json()).items.conditionSuggestions).toEqual({
+        categories: [],
+        filters: suggestedFilters,
+      });
+    },
+  );
+
+  it('확인할 조건이 있으면 조건을 제안하지 않는다', async () => {
+    mocks.getProductsPage.mockResolvedValue({ items: [catalogMouse] });
+    mocks.generateGeminiStructuredOutput
+      .mockResolvedValueOnce({ intent: mouseIntent, mappingDraft: mouseDraft })
+      .mockResolvedValueOnce(mouseRecommendation);
+
+    const response = await POST(
+      createRequest({ prompt: '큰 비대칭 마우스 추천해줘' }),
+    );
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).items.conditionSuggestions).toEqual({
+      categories: [],
+      filters: [],
+    });
+  });
+
+  it.each([
     { locale: 'ko', name: '65% 배열' },
     { locale: 'en', name: '65%' },
   ])(
@@ -1208,12 +1355,14 @@ describe('POST /api/ai/product-assistant', () => {
           id: 5,
           name: '연결 방식',
           categoryName: 'keyboards',
+          translations: [],
           filterOption: [keyboardOption(16, 5, ['wireless', '무선'])],
         },
         {
           id: 6,
           name: '배열',
           categoryName: 'keyboards',
+          translations: [],
           filterOption: [
             // The display name differs from the URL value in name_en.
             keyboardOption(40, 6, ['65-percent', '65% 배열', '65%']),
@@ -1333,6 +1482,7 @@ describe('POST /api/ai/product-assistant', () => {
         id: index + 2,
         name,
         categoryName: 'mice',
+        translations: [],
         filterOption: [
           {
             id: index + 30,
@@ -1348,6 +1498,7 @@ describe('POST /api/ai/product-assistant', () => {
         id: 5,
         name: '크기',
         categoryName: 'mice',
+        translations: [],
         filterOption: [
           {
             id: 9,

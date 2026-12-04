@@ -4,6 +4,8 @@ import { Link } from '@shared/lib/i18n/navigation';
 import { getProductPriceInfo } from '@shared/lib/price/discount';
 import { getProductHref } from '@shared/lib/routes/productRoutes';
 
+import { hasNoSearchConditions } from '../model/productSearchIntent';
+
 import type { ProductAssistantResult } from '../model/productAssistantResult';
 
 export default function ProductRecommendationResult({
@@ -18,11 +20,7 @@ export default function ProductRecommendationResult({
   const showUnappliedBudget =
     currency !== 'KRW' && (min !== null || max !== null);
   // Without any condition the picks were not checked against anything, so the user is told so.
-  const hasNoConditions =
-    intent.hardRequirements.length === 0 &&
-    intent.preferences.length === 0 &&
-    min === null &&
-    max === null;
+  const hasNoConditions = hasNoSearchConditions(intent);
   const hasUnavailableColors = mapping.unavailableColors.length > 0;
   const hasAvailableColors = mapping.colors.length > 0;
   const hasSimilarColors = mapping.colors.some(

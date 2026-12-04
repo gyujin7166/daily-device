@@ -2,7 +2,10 @@ import { delay, HttpResponse, http } from 'msw';
 import { expect, userEvent } from 'storybook/test';
 
 import AiProductAssistant from './AiProductAssistant';
-import { recommendedResult } from './AiProductAssistant.storyFixtures';
+import {
+  conditionSuggestionsResult,
+  recommendedResult,
+} from './AiProductAssistant.storyFixtures';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -11,6 +14,10 @@ const question = '조용하고 10만 원 이하인 무선 마우스를 찾고 �
 
 const recommendationHandler = http.post(endpoint, () =>
   HttpResponse.json({ items: recommendedResult, message: 'Success' }),
+);
+
+const conditionSuggestionsHandler = http.post(endpoint, () =>
+  HttpResponse.json({ items: conditionSuggestionsResult, message: 'Success' }),
 );
 
 const pendingHandler = http.post(endpoint, async () => {
@@ -77,6 +84,26 @@ export const AskForRecommendation: Story = {
         name: 'Daily Device Wireless Mouse',
       }),
     ).toBeVisible();
+  },
+};
+
+export const AddSuggestedCondition: Story = {
+  name: 'Add Suggested Condition',
+  parameters: {
+    msw: {
+      handlers: [conditionSuggestionsHandler],
+    },
+  },
+  play: async (context) => {
+    await submitQuestion(context);
+
+    await userEvent.click(
+      await context.canvas.findByRole('button', { name: 'Bluetooth' }),
+    );
+
+    await expect(context.canvas.getByRole('textbox')).toHaveValue(
+      `${question} Bluetooth`,
+    );
   },
 };
 

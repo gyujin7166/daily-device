@@ -49,6 +49,11 @@ const candidates: ProductAssistantResult['candidates'] = [
   },
 ];
 
+const noConditionSuggestions: ProductAssistantResult['conditionSuggestions'] = {
+  categories: [],
+  filters: [],
+};
+
 export const recommendedResult: ProductAssistantResult = {
   intent,
   mapping,
@@ -70,6 +75,7 @@ export const recommendedResult: ProductAssistantResult = {
       },
     ],
   },
+  conditionSuggestions: noConditionSuggestions,
 };
 
 export const resultWithNotices: ProductAssistantResult = {
@@ -90,6 +96,7 @@ export const noCandidatesResult: ProductAssistantResult = {
   mapping,
   candidates: [],
   recommendation: null,
+  conditionSuggestions: noConditionSuggestions,
 };
 
 export const similarColorResult: ProductAssistantResult = {
@@ -133,6 +140,7 @@ export const unavailableColorResult: ProductAssistantResult = {
   mapping: { ...mapping, unavailableColors: ['gold color'] },
   candidates: [],
   recommendation: null,
+  conditionSuggestions: noConditionSuggestions,
 };
 
 export const specEvidenceResult: ProductAssistantResult = {
@@ -154,6 +162,27 @@ export const specEvidenceResult: ProductAssistantResult = {
           { requirement: 'macOS support', quote: 'macOS 12 이상' },
         ],
       },
+    ],
+  },
+};
+
+// A question with no condition to check, so the result offers the mouse filters.
+export const conditionSuggestionsResult: ProductAssistantResult = {
+  ...recommendedResult,
+  intent: {
+    ...intent,
+    hardRequirements: [],
+    preferences: [],
+    priority: [],
+    priceRange: { min: null, max: null, currency: null },
+  },
+  mapping: { ...mapping, hardRequirements: [], preferences: [] },
+  conditionSuggestions: {
+    categories: [],
+    filters: [
+      { name: '연결 방식', options: ['Bluetooth', 'USB 수신기', '유선'] },
+      { name: '손 크기', options: ['작음', '보통', '큼'] },
+      { name: '주 사용손', options: ['오른손', '왼손', '양손'] },
     ],
   },
 };

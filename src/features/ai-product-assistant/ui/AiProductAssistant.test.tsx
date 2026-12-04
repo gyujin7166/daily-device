@@ -1,5 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -84,6 +90,7 @@ function recommendationResponse(
           },
         ],
       },
+      conditionSuggestions: { categories: [], filters: [] },
       ...overrides,
     },
     message: 'Success',
@@ -380,6 +387,121 @@ describe('AiProductAssistant', () => {
 
     expect(await screen.findByText(t.noCandidates)).toBeVisible();
     expect(screen.queryByText(t.noConditions)).not.toBeInTheDocument();
+  });
+
+  it('조건 제안을 누르면 질문 끝에 한 번만 덧붙이고, 질문하기를 눌러야 다시 질문한다', async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(endpoint, async ({ request }) => {
+        bodies.push(await request.json());
+        return recommendationResponse('Picked choices', {
+          conditionSuggestions: {
+            categories: [],
+            filters: [
+              { name: '연결 방식', options: ['Bluetooth', '유선'] },
+              { name: '손 크기', options: ['큼', '작음'] },
+            ],
+          },
+        });
+      }),
+    );
+    const { user, input } = renderAssistant();
+    await user.type(input, '마우스 추천해줘');
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    const suggestions = await screen.findByRole('region', {
+      name: t.conditionSuggestionsTitle,
+    });
+    const connection = within(suggestions).getByRole('group', {
+      name: '연결 방식',
+    });
+    await user.click(
+      within(connection).getByRole('button', { name: 'Bluetooth' }),
+    );
+    await user.click(within(suggestions).getByRole('button', { name: '작음' }));
+    await user.click(
+      within(connection).getByRole('button', { name: 'Bluetooth' }),
+    );
+
+    expect(input).toHaveValue('마우스 추천해줘 Bluetooth 작음');
+    expect(input).toHaveFocus();
+    expect(bodies).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toEqual({
+      prompt: '마우스 추천해줘 Bluetooth 작음',
+      locale: 'ko',
+    });
+  });
+
+  it('상품 종류를 찾지 못하면 상품 종류를 제안하고, 제안이 없으면 영역을 표시하지 않는다', async () => {
+    server.use(
+      http.post(endpoint, () =>
+        recommendationResponse('Unused answer', {
+          mapping: {
+            category: null,
+            hardRequirements: [],
+            preferences: [],
+            colors: [],
+            unavailableColors: [],
+            unmatchedHardRequirements: [],
+            similarOptions: [],
+            unmatchedPreferences: [],
+          },
+          candidates: [],
+          recommendation: null,
+          conditionSuggestions: {
+            categories: ['마우스', '키보드'],
+            filters: [],
+          },
+        }),
+      ),
+    );
+    const { user, input } = renderAssistant();
+    await user.type(input, '선물로 좋은 거 추천해줘');
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    expect(await screen.findByText(t.clarifyProductType)).toBeVisible();
+    const productTypes = screen.getByRole('group', {
+      name: t.suggestedProductTypes,
+    });
+    await user.click(
+      within(productTypes).getByRole('button', { name: '키보드' }),
+    );
+    expect(input).toHaveValue('선물로 좋은 거 추천해줘 키보드');
+
+    server.use(
+      http.post(endpoint, () => recommendationResponse('Keyboard answer')),
+    );
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    expect(await screen.findByText('Keyboard answer')).toBeVisible();
+    expect(
+      screen.queryByRole('region', { name: t.conditionSuggestionsTitle }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('조건을 덧붙이면 최대 길이를 넘는 경우에는 덧붙이지 않는다', async () => {
+    server.use(
+      http.post(endpoint, () =>
+        recommendationResponse('Picked choices', {
+          conditionSuggestions: {
+            categories: [],
+            filters: [{ name: '연결 방식', options: ['Bluetooth'] }],
+          },
+        }),
+      ),
+    );
+    const { user, input } = renderAssistant();
+    const longQuestion = '마'.repeat(495);
+    fireEvent.change(input, { target: { value: longQuestion } });
+    await user.click(screen.getByRole('button', { name: t.submit }));
+
+    await user.click(await screen.findByRole('button', { name: 'Bluetooth' }));
+
+    expect(input).toHaveValue(longQuestion);
   });
 
   it('미확인 조건과 적용되지 않은 비원화 가격을 안내한다', async () => {

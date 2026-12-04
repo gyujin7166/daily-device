@@ -14,3 +14,17 @@ export const productSearchIntentSchema = z.strictObject({
 });
 
 export type ProductSearchIntent = z.infer<typeof productSearchIntentSchema>;
+
+// The question gave no condition or budget to check the products against.
+export function hasNoSearchConditions({
+  hardRequirements,
+  preferences,
+  priceRange,
+}: ProductSearchIntent) {
+  return (
+    hardRequirements.length === 0 &&
+    preferences.length === 0 &&
+    priceRange.min === null &&
+    priceRange.max === null
+  );
+}
