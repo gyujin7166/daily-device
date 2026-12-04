@@ -183,11 +183,47 @@ type CategoryOption = Omit<
 const normalizeLabel = (label: string) =>
   label.toLowerCase().replace(/[\s_%-]+/g, '');
 
+// Normalized labels of the product type, from the hint and the chosen category.
+function getProductTypeLabels(
+  categoryHint: string | null,
+  category: ProductSearchCatalog['categories'][number] | undefined,
+) {
+  const labels = [
+    categoryHint,
+    category?.slug,
+    category?.name_en,
+    category?.name_ko,
+  ]
+    .filter((name) => name != null)
+    .map(normalizeLabel)
+    .filter((label) => label !== '')
+    // Also the singular, e.g. "keyboard" for the category "keyboards".
+    .flatMap((label) =>
+      label.endsWith('s') ? [label, label.slice(0, -1)] : [label],
+    );
+  return [...new Set(labels)];
+}
+
+// The requirement label, then the label without a product type at its start or end.
+function getRequirementLabels(
+  requirement: string,
+  productTypeLabels: string[],
+) {
+  const label = normalizeLabel(requirement);
+  const trimmed = productTypeLabels.flatMap((type) => {
+    if (label.endsWith(type)) return [label.slice(0, -type.length)];
+    if (label.startsWith(type)) return [label.slice(type.length)];
+    return [];
+  });
+  return [label, ...trimmed].filter((item) => item !== '');
+}
+
 function resolveConditions(
   requirements: string[],
   selections: ProductSearchMappingDraft['hardRequirements'],
   categoryOptions: Map<number, CategoryOption>,
   optionsByLabel: Map<string, OptionMatch | null>,
+  productTypeLabels: string[],
 ) {
   const matches = new Map<string, MappedCondition>();
 
@@ -202,8 +238,11 @@ function resolveConditions(
   const unmatched: string[] = [];
 
   for (const requirement of requirements) {
-    // Gemini sometimes skips an option whose label is the requirement itself.
-    const option = optionsByLabel.get(normalizeLabel(requirement));
+    // Gemini sometimes skips an option whose label is the requirement itself,
+    // also when the requirement adds the product type, such as "65% keyboard".
+    const option = getRequirementLabels(requirement, productTypeLabels)
+      .map((label) => optionsByLabel.get(label))
+      .find((match) => match != null);
     const match =
       matches.get(requirement) ?? (option ? { requirement, ...option } : null);
     if (match) matched.push(match);
@@ -267,6 +306,7 @@ export function resolveProductSearchMapping(
     intent.categoryHint === null
       ? undefined
       : catalog.categories.find(({ id }) => id === draft.categoryId);
+  const productTypeLabels = getProductTypeLabels(intent.categoryHint, category);
   const categoryOptions = new Map<number, CategoryOption>();
   // A label shared by different options is ambiguous, so it is stored as null.
   const optionsByLabel = new Map<string, OptionMatch | null>();
@@ -300,6 +340,7 @@ export function resolveProductSearchMapping(
     draft.hardRequirements,
     categoryOptions,
     optionsByLabel,
+    productTypeLabels,
   );
   const colors = resolveColors(
     hardRequirements.unmatched,
@@ -332,6 +373,7 @@ export function resolveProductSearchMapping(
     draft.preferences,
     categoryOptions,
     optionsByLabel,
+    productTypeLabels,
   );
 
   return {
@@ -615,6 +657,27 @@ function addOmittedRequirements(
       };
 }
 
+// Gemini sometimes lists the product type itself, such as "keyboard", as a condition.
+function removeProductTypeRequirements(
+  intent: ProductSearchIntent,
+  { categoryId }: ProductSearchMappingDraft,
+  catalog: ProductSearchCatalog,
+): ProductSearchIntent {
+  const productTypeLabels = getProductTypeLabels(
+    intent.categoryHint,
+    catalog.categories.find(({ id }) => id === categoryId),
+  );
+  const isCondition = (requirement: string) =>
+    !productTypeLabels.includes(normalizeLabel(requirement));
+
+  return {
+    ...intent,
+    hardRequirements: intent.hardRequirements.filter(isCondition),
+    preferences: intent.preferences.filter(isCondition),
+    priority: intent.priority.filter(isCondition),
+  };
+}
+
 const KRW_CURRENCY_NAMES = new Set(['krw', '원', 'won', '₩', '￦']);
 
 // Gemini often records a won budget as "원" or "won", and only "KRW" applies a budget.
@@ -636,10 +699,14 @@ export async function getProductAssistantResult(
   const catalog = await getProductSearchCatalog();
   const analysis = await analyzeProductSearchRequest(userQuestion, catalog);
   const { mappingDraft } = analysis;
-  const intent = addOmittedRequirements(
-    normalizeKrwCurrency(analysis.intent),
+  const intent = removeProductTypeRequirements(
+    addOmittedRequirements(
+      normalizeKrwCurrency(analysis.intent),
+      mappingDraft,
+      userQuestion,
+    ),
     mappingDraft,
-    userQuestion,
+    catalog,
   );
   const mapping = resolveProductSearchMapping(intent, mappingDraft, catalog);
   const candidates = await getProductSearchCandidates(
