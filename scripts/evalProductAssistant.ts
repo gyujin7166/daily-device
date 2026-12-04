@@ -105,6 +105,14 @@ const EVAL_CASES: EvalCase[] = [
     },
   },
   {
+    question: '무선 이어폰 추천',
+    expect: {
+      category: 'earphones',
+      minVerifiedFilters: 1,
+      hasUnmatched: false,
+    },
+  },
+  {
     question: 'Bluetooth earbuds under $80',
     locale: 'en',
     expect: {

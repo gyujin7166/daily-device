@@ -26,6 +26,7 @@
     "db:seed:i18n:product-detail": "ts-node prisma/seeds/seed-product-detail-i18n.ts",
     "db:apply:keyboard-specs": "ts-node prisma/seeds/apply-keyboard-specs.ts",
     "db:apply:keyboard-layouts": "ts-node prisma/seeds/apply-keyboard-layouts.ts",
+    "db:apply:earphone-connection": "ts-node prisma/seeds/apply-earphone-connection.ts",
     "db:prepare:e2e": "ts-node scripts/prepareE2EDatabase.ts",
     "upload:seed-images": "ts-node prisma/seeds/upload-seed-images.ts",
     "test": "vitest --project unit",
