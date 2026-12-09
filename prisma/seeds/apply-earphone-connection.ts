@@ -1,6 +1,7 @@
 /**
  * Makes the earphone connection filter in DATABASE_URL match filter-catalog.ts:
- * every earphone gets the options of earphoneConnectionFilter, and options the
+ * every earphone gets the options of earphoneConnectionFilter, missing options
+ * are created with their translations, and options the
  * catalog no longer has are deleted. Without --apply it only prints what would
  * change.
  *
@@ -99,18 +100,28 @@ async function readCurrentState(filterId: number): Promise<ConnectionState> {
   };
 }
 
+// The same English name seed-i18n.ts gives an option without a fixed one, e.g. "Wireless".
+const titleCaseFromSlug = (value: string) =>
+  value
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ');
+
 function buildCatalogState(current: ConnectionState): ConnectionState {
   const names = earphoneConnectionFilter.options.map(({ name_en }) => name_en);
-  const options = current.options.filter(({ name_en }) =>
-    names.includes(name_en),
+  // Options the database does not have yet are created with their translations.
+  const options = earphoneConnectionFilter.options.map(
+    ({ name_ko, name_en }) =>
+      current.options.find((option) => option.name_en === name_en) ?? {
+        name_ko,
+        name_en,
+        translations: [
+          { locale: 'en', name: titleCaseFromSlug(name_en) },
+          { locale: 'ko', name: name_ko },
+        ],
+      },
   );
-  const missing = names.filter(
-    (name) => !options.some(({ name_en }) => name_en === name),
-  );
-
-  if (missing.length > 0) {
-    throw new Error(`Options not in this database: ${missing.join(', ')}`);
-  }
 
   return {
     options,

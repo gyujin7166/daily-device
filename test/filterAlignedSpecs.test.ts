@@ -113,6 +113,19 @@ describe('필터에 맞춘 상품 사양 시드', () => {
       });
   });
 
+  it('블루투스로 연결하는 이어폰은 모두 Bluetooth와 무선 필터가 있다', () => {
+    const earphones = portfolioProducts.filter(
+      ({ categoryName }) => categoryName === 'earphones',
+    );
+
+    expect(earphones.length).toBeGreaterThan(0);
+    earphones.forEach(({ slug, filterOptions }) => {
+      expect(filterOptions, slug).toEqual(
+        expect.arrayContaining(['bluetooth', 'wireless']),
+      );
+    });
+  });
+
   it('스트리밍 장비의 연결 방식은 장비 유형에 맞는다', () => {
     const connectionsByType: Record<string, string[]> = {
       'capture-card': ['hdmi', 'usb-c'],
