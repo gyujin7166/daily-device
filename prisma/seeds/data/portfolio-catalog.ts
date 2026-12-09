@@ -1,3 +1,4 @@
+import { alignFilterOptions, alignSpecProfile } from './filter-aligned-specs';
 import {
   filterCatalog,
   keyboardConnectionFilter,
@@ -7,6 +8,7 @@ import {
 import { getReviewedKeyboardLayout } from './reviewed-keyboard-layouts';
 import { getReviewedKeyboardSpec } from './reviewed-keyboard-specs';
 
+import type { ProductSpecProfile } from './filter-aligned-specs';
 import type { ProductLine } from '@prisma/client';
 
 type PortfolioProductCategorySeed = {
@@ -410,13 +412,7 @@ type SupplementalProductCategorySeed = {
   productCount?: number;
 };
 
-type SupplementalProductDetailProfile = {
-  dimensions: string[];
-  technicalSpecs: string[];
-  compatibility: string[];
-  inTheBox: string[];
-  support: string[];
-};
+type SupplementalProductDetailProfile = ProductSpecProfile;
 
 const supplementalProductCategories: SupplementalProductCategorySeed[] = [
   {
@@ -878,6 +874,7 @@ const createEmptyImages = (slug: string): PortfolioProductImageSeed[] => [
 const createSupplementalDetails = (
   category: SupplementalProductCategorySeed,
   slug: string,
+  filterOptions: string[],
 ): PortfolioProductDetailSeed[] => {
   const keyboardSpec =
     category.categoryName === 'keyboards'
@@ -894,7 +891,11 @@ const createSupplementalDetails = (
     }));
   }
 
-  const profile = supplementalProductDetailProfiles[category.categoryName];
+  const profile = alignSpecProfile(
+    category.categoryName,
+    supplementalProductDetailProfiles[category.categoryName],
+    filterOptions,
+  );
 
   return [
     {
@@ -949,7 +950,7 @@ const getSupplementalFilterOptions = (
     return [];
   }
 
-  return categoryFilters.filters.flatMap((filter, filterIndex) => {
+  const options = categoryFilters.filters.flatMap((filter, filterIndex) => {
     if (filter.name === '제품 라인') {
       return [supplementalProductLineFilterSlugs[productLine]];
     }
@@ -975,6 +976,8 @@ const getSupplementalFilterOptions = (
     const option = filter.options[optionIndex];
     return option ? [option.name_en] : [];
   });
+
+  return alignFilterOptions(categoryName, options);
 };
 
 const getSupplementalProductCount = (
@@ -1021,6 +1024,12 @@ const supplementalPortfolioProducts: PortfolioProductSeed[] =
           supplementalProductCopyPresets[
             index % supplementalProductCopyPresets.length
           ];
+        const filterOptions = getSupplementalFilterOptions(
+          category.categoryName,
+          productLine,
+          index,
+          slug,
+        );
         const colorOverride =
           supplementalProductColorOverridesByCategory[category.categoryName]?.[
             slug
@@ -1040,14 +1049,9 @@ const supplementalPortfolioProducts: PortfolioProductSeed[] =
             supplementalDiscountRates[index % supplementalDiscountRates.length],
           productLine,
           colors: colorOverride ?? category.colors,
-          filterOptions: getSupplementalFilterOptions(
-            category.categoryName,
-            productLine,
-            index,
-            slug,
-          ),
+          filterOptions,
           images: createEmptyImages(slug),
-          details: createSupplementalDetails(category, slug),
+          details: createSupplementalDetails(category, slug, filterOptions),
         };
       },
     ),
