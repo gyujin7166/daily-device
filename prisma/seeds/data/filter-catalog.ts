@@ -33,11 +33,15 @@ export const keyboardLayoutFilter: FilterCatalogFilterSeed = {
   ],
 };
 
-// The specifications of every earphone state a Bluetooth connection and no
-// other, so this filter offers only the option they all have.
+// The specifications of every earphone state a wireless Bluetooth connection
+// and no other, so this filter offers only the options they all have. Wireless
+// is its own option, as for mice, so that a search for wireless earphones finds them.
 export const earphoneConnectionFilter: FilterCatalogFilterSeed = {
   name: '연결 방식',
-  options: [{ name_ko: 'Bluetooth', name_en: 'bluetooth' }],
+  options: [
+    { name_ko: 'Bluetooth', name_en: 'bluetooth' },
+    { name_ko: '무선', name_en: 'wireless' },
+  ],
 };
 
 // The options of these two come from the reviewed keyboard-specs.json.

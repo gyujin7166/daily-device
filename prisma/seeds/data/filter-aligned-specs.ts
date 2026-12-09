@@ -43,15 +43,24 @@ const streamingConnectionsByType: Record<string, string[]> = {
   'mic-arm': [],
 };
 
+const EARPHONE_CONNECTIONS = ['bluetooth', 'wireless'];
+
 /**
  * Fixes filter options that the rotation gives in combinations a product cannot
- * have: every mouse connects wirelessly, and the connection of streaming gear
- * follows from its type.
+ * have: every mouse connects wirelessly, every earphone connects by wireless
+ * Bluetooth, and the connection of streaming gear follows from its type.
  */
 export const alignFilterOptions = (
   categoryName: string,
   options: string[],
 ): string[] => {
+  if (categoryName === 'earphones') {
+    return [
+      ...options.filter((option) => !EARPHONE_CONNECTIONS.includes(option)),
+      ...EARPHONE_CONNECTIONS,
+    ];
+  }
+
   if (
     categoryName === 'mice' &&
     !options.includes('wireless') &&
