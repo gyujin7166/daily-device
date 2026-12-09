@@ -32,6 +32,8 @@ register({
 type Expectation = {
   category?: string | null;
   minVerifiedFilters?: number;
+  // A word that one filter-verified required condition must contain, such as "HDMI".
+  verifiedRequirement?: string;
   colors?: number;
   similarColors?: number;
   unavailableColors?: number;
@@ -183,6 +185,15 @@ const EVAL_CASES: EvalCase[] = [
     },
   },
   {
+    // Gemini sometimes treats HDMI as part of the product type and drops it.
+    question: '2m 넘는 HDMI 케이블',
+    expect: {
+      category: 'cables',
+      verifiedRequirement: 'HDMI',
+      hasUnmatched: false,
+    },
+  },
+  {
     question: '실외용 보안 카메라',
     expect: {
       category: 'security-cameras',
@@ -268,6 +279,15 @@ function getFailures(result: ProductAssistantResult, expected: Expectation) {
     check(
       mapping.hardRequirements.length >= expected.minVerifiedFilters,
       `expected at least ${expected.minVerifiedFilters} verified filter(s), got ${mapping.hardRequirements.length}`,
+    );
+  }
+  if (expected.verifiedRequirement !== undefined) {
+    const word = expected.verifiedRequirement.toLowerCase();
+    check(
+      mapping.hardRequirements.some(({ requirement }) =>
+        requirement.toLowerCase().includes(word),
+      ),
+      `expected a verified condition with "${expected.verifiedRequirement}"`,
     );
   }
   if (expected.colors !== undefined) {
