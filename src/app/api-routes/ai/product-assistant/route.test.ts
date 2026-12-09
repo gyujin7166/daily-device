@@ -1204,6 +1204,91 @@ describe('POST /api/ai/product-assistant', () => {
     });
   });
 
+  describe('질문에 그대로 적힌 영문 옵션 이름', () => {
+    const cableOptions = [
+      { id: 21, name_en: 'hdmi', name_ko: 'HDMI' },
+      { id: 22, name_en: 'usb-c', name_ko: 'USB-C' },
+      { id: 23, name_en: 'usb', name_ko: 'USB' },
+      // English display names such as "Long" are ordinary words, so they are never added.
+      { id: 24, name_en: 'long', name_ko: '긴' },
+    ];
+
+    const mockCableAnalysis = (hardRequirements: string[]) => {
+      mocks.findCategories.mockResolvedValue(
+        [{ id: 3, slug: 'cables', name_en: 'cables', name_ko: '케이블' }].map(
+          (category) => ({ ...category, translations: [] }),
+        ),
+      );
+      mocks.findFilters.mockResolvedValue([
+        {
+          id: 6,
+          name: '케이블 종류',
+          categoryName: 'cables',
+          translations: [],
+          filterOption: cableOptions.map((option) => ({
+            ...option,
+            filterId: 6,
+            categoryName: 'cables',
+            translations: option.id === 24 ? [{ name: 'Long' }] : [],
+          })),
+        },
+      ]);
+      mocks.generateGeminiStructuredOutput.mockResolvedValue({
+        intent: {
+          ...mouseIntent,
+          categoryHint: 'cable',
+          hardRequirements,
+          priority: hardRequirements,
+        },
+        mappingDraft: {
+          ...mouseDraft,
+          categoryId: 3,
+          hardRequirements: [],
+        },
+      });
+    };
+
+    it.each([
+      { prompt: '2m 넘는 HDMI 케이블', added: 'HDMI', filterOptionId: 21 },
+      { prompt: 'long usb-c cable', added: 'usb-c', filterOptionId: 22 },
+    ])(
+      'Gemini가 빠뜨린 옵션은 필수 조건으로 검증한다 ($prompt)',
+      async ({ prompt, added, filterOptionId }) => {
+        mockCableAnalysis([]);
+
+        const response = await POST(createRequest({ prompt }));
+
+        expect(response.status).toBe(200);
+        const { intent, mapping } = (await response.json()).items;
+        expect(intent.hardRequirements).toEqual([added]);
+        expect(mapping).toMatchObject({
+          hardRequirements: [
+            { requirement: added, filterId: 6, filterOptionId },
+          ],
+          unmatchedHardRequirements: [],
+        });
+      },
+    );
+
+    it.each([
+      { prompt: 'USB-C 말고 HDMI 케이블', hardRequirements: [] },
+      { prompt: 'HDMI나 USB-C 케이블', hardRequirements: [] },
+      { prompt: 'HDMI 케이블', hardRequirements: ['HDMI 케이블'] },
+    ])(
+      '부정하거나 여러 개 적었거나 이미 조건에 있으면 보충하지 않는다 ($prompt)',
+      async ({ prompt, hardRequirements }) => {
+        mockCableAnalysis(hardRequirements);
+
+        const response = await POST(createRequest({ prompt }));
+
+        expect(response.status).toBe(200);
+        expect((await response.json()).items.intent.hardRequirements).toEqual(
+          hardRequirements,
+        );
+      },
+    );
+  });
+
   it.each([
     { locale: 'ko', categories: ['마우스', '키보드'] },
     { locale: 'en', categories: ['Mice', 'Keyboards'] },
