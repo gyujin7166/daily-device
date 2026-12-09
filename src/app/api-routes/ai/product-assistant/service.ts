@@ -720,6 +720,61 @@ function removeProductTypeRequirements(
   };
 }
 
+// Options whose Korean name is written in Latin letters and digits are technical terms,
+// such as HDMI or 4K, rather than ordinary words such as "right".
+const TECHNICAL_OPTION_NAME = /^[A-Za-z0-9][A-Za-z0-9 .-]*$/;
+const NEGATION =
+  /말고|빼고|제외|아닌|아니|않|싫|\b(?:not|no|without|except)\b|n't/i;
+
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Gemini sometimes drops a condition such as "HDMI" in "HDMI 케이블" as part of the product type.
+// A technical option name written as a whole word in the question is added back as required.
+function addMentionedOptionRequirements(
+  intent: ProductSearchIntent,
+  { categoryId }: ProductSearchMappingDraft,
+  catalog: ProductSearchCatalog,
+  userQuestion: string,
+): ProductSearchIntent {
+  const category =
+    intent.categoryHint === null
+      ? undefined
+      : catalog.categories.find(({ id }) => id === categoryId);
+  // A negated or excluded option cannot be told apart from a wanted one.
+  if (!category || NEGATION.test(userQuestion)) return intent;
+
+  const known = [...intent.hardRequirements, ...intent.preferences].map(
+    normalizeLabel,
+  );
+  const added: string[] = [];
+
+  for (const filter of catalog.filters) {
+    if (filter.categoryName !== category.slug) continue;
+    const mentioned = filter.options.flatMap(({ name_ko }) => {
+      if (!TECHNICAL_OPTION_NAME.test(name_ko)) return [];
+      // "USB" is not mentioned in "USB-C", and spaces may be left out, as in "FullHD".
+      const pattern = escapeRegExp(name_ko).replace(/ /g, '\\s*');
+      const match = new RegExp(
+        `(?<![A-Za-z0-9-])${pattern}(?![A-Za-z0-9-])`,
+        'i',
+      ).exec(userQuestion);
+      return match ? [{ label: normalizeLabel(name_ko), text: match[0] }] : [];
+    });
+    // Several options of one filter, as in "HDMI나 USB-C", are alternatives, not one condition.
+    if (mentioned.length !== 1) continue;
+
+    const [{ label, text }] = mentioned;
+    if (!known.some((requirement) => requirement.includes(label))) {
+      added.push(text);
+    }
+  }
+
+  return added.length === 0
+    ? intent
+    : { ...intent, hardRequirements: [...intent.hardRequirements, ...added] };
+}
+
 const KRW_CURRENCY_NAMES = new Set(['krw', '원', 'won', '₩', '￦']);
 
 // Gemini often records a won budget as "원" or "won", and only "KRW" applies a budget.
@@ -793,14 +848,19 @@ export async function getProductAssistantResult(
   const catalog = await getProductSearchCatalog();
   const analysis = await analyzeProductSearchRequest(userQuestion, catalog);
   const { mappingDraft } = analysis;
-  const intent = removeProductTypeRequirements(
-    addOmittedRequirements(
-      normalizeKrwCurrency(analysis.intent),
+  const intent = addMentionedOptionRequirements(
+    removeProductTypeRequirements(
+      addOmittedRequirements(
+        normalizeKrwCurrency(analysis.intent),
+        mappingDraft,
+        userQuestion,
+      ),
       mappingDraft,
-      userQuestion,
+      catalog,
     ),
     mappingDraft,
     catalog,
+    userQuestion,
   );
   const mapping = resolveProductSearchMapping(intent, mappingDraft, catalog);
   const candidates = await getProductSearchCandidates(
