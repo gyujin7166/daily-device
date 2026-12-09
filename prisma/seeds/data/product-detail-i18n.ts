@@ -1,7 +1,9 @@
 /**
- * English text for ProductDetail rows. Titles and "label: value" lines with a
- * known Korean label are translated; other lines are kept as they are.
+ * English text for ProductDetail rows. Titles, lines in the reviewed keyboard
+ * and product spec tables, and "label: value" lines with a known Korean label
+ * are translated; other lines are kept as they are.
  */
+import { productSpecEnglishByKorean } from './product-spec-english';
 import { translateKeyboardSpecLine } from './reviewed-keyboard-specs';
 
 const productDetailEnglishTitleByKorean: Record<string, string> = {
@@ -79,10 +81,11 @@ export const normalizeEnglishProductDetailSpecification = (
           return item;
         }
 
-        const keyboardSpecLine = translateKeyboardSpecLine(item);
+        const englishLine =
+          translateKeyboardSpecLine(item) ?? productSpecEnglishByKorean[item];
 
-        if (keyboardSpecLine) {
-          return keyboardSpecLine;
+        if (englishLine) {
+          return englishLine;
         }
 
         const separatorIndex = item.indexOf(':');

@@ -28,6 +28,7 @@
     "db:apply:keyboard-layouts": "ts-node prisma/seeds/apply-keyboard-layouts.ts",
     "db:apply:earphone-connection": "ts-node prisma/seeds/apply-earphone-connection.ts",
     "db:apply:filter-aligned-specs": "ts-node prisma/seeds/apply-filter-aligned-specs.ts",
+    "db:apply:product-detail-english": "ts-node prisma/seeds/apply-product-detail-english.ts",
     "db:prepare:e2e": "ts-node scripts/prepareE2EDatabase.ts",
     "upload:seed-images": "ts-node prisma/seeds/upload-seed-images.ts",
     "test": "vitest --project unit",
