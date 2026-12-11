@@ -90,8 +90,9 @@ jobs:
       - name: Run Playwright tests
         run: npm run test:e2e
 
+      # Also after a passing run: a test that passed on retry keeps the trace of its failed attempt.
       - name: Upload failure artifacts
-        if: failure() && !cancelled()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
           name: playwright-test-results-${{ github.run_id }}-${{ github.run_attempt }}
