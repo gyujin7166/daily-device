@@ -60,7 +60,7 @@ test('로그인 사용자가 장바구니 상품을 데모 결제하고 주문 �
       name: '사용자 메뉴 열기',
       exact: true,
     }),
-  ).toBeEnabled();
+  ).toBeEnabled({ timeout: REMOTE_STATE_TIMEOUT });
 
   const productHeading = page.getByRole('heading', { level: 1 });
   await expect(productHeading).toBeVisible();
