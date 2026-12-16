@@ -125,7 +125,7 @@ for (const { locale, messages } of [
           params: Promise.resolve({ locale }),
           searchParams: Promise.resolve({ sort: 'price_asc' }),
         };
-        const koreanUrl = `https://daily-device.vercel.app${pathname}`;
+        const koreanUrl = `https://daily-device.vercel.app/ko${pathname === '/' ? '' : pathname}`;
         const englishUrl = `https://daily-device.vercel.app/en${pathname === '/' ? '' : pathname}`;
 
         expect(await generate(props)).toEqual({
@@ -165,10 +165,10 @@ describe('상품 route metadata', () => {
       expect(metadata.alternates).toEqual({
         canonical:
           locale === 'ko'
-            ? 'https://daily-device.vercel.app/products/mice'
+            ? 'https://daily-device.vercel.app/ko/products/mice'
             : 'https://daily-device.vercel.app/en/products/mice',
         languages: {
-          ko: 'https://daily-device.vercel.app/products/mice',
+          ko: 'https://daily-device.vercel.app/ko/products/mice',
           en: 'https://daily-device.vercel.app/en/products/mice',
         },
       });
@@ -218,10 +218,10 @@ describe('상품 route metadata', () => {
         alternates: {
           canonical:
             locale === 'ko'
-              ? 'https://daily-device.vercel.app/products/mice/breeze-mouse-desk'
+              ? 'https://daily-device.vercel.app/ko/products/mice/breeze-mouse-desk'
               : 'https://daily-device.vercel.app/en/products/mice/breeze-mouse-desk',
           languages: {
-            ko: 'https://daily-device.vercel.app/products/mice/breeze-mouse-desk',
+            ko: 'https://daily-device.vercel.app/ko/products/mice/breeze-mouse-desk',
             en: 'https://daily-device.vercel.app/en/products/mice/breeze-mouse-desk',
           },
         },
@@ -259,7 +259,7 @@ describe('상품 route metadata', () => {
       canonical:
         'https://daily-device.vercel.app/en/products/gaming%20mice/desk%20mouse%25edition%3F%23',
       languages: {
-        ko: 'https://daily-device.vercel.app/products/gaming%20mice/desk%20mouse%25edition%3F%23',
+        ko: 'https://daily-device.vercel.app/ko/products/gaming%20mice/desk%20mouse%25edition%3F%23',
         en: 'https://daily-device.vercel.app/en/products/gaming%20mice/desk%20mouse%25edition%3F%23',
       },
     });
