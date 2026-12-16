@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   configureE2EDatabaseUrl,
+  configureE2EWebServerDatabaseUrl,
   requireE2EDatabaseUrl,
 } from '../scripts/e2eDatabaseUrl';
 
@@ -70,5 +71,22 @@ describe('E2E database URL', () => {
       '30',
     ]);
     expect(configuredUrl.searchParams.getAll('pool_timeout')).toEqual(['60']);
+  });
+
+  it('adds a query socket timeout only for the E2E web server', () => {
+    const databaseUrl =
+      'mysql://e2e-user:secret@example.com:4000/daily_device_e2e?sslaccept=strict&socket_timeout=5';
+    const webServerUrl = new URL(configureE2EWebServerDatabaseUrl(databaseUrl));
+
+    expect(webServerUrl.searchParams.get('sslaccept')).toBe('strict');
+    expect(webServerUrl.searchParams.get('connection_limit')).toBe('3');
+    expect(webServerUrl.searchParams.getAll('socket_timeout')).toEqual(['20']);
+    expect(
+      new URL(
+        configureE2EDatabaseUrl(
+          'mysql://e2e-user:secret@example.com:4000/daily_device_e2e',
+        ),
+      ).searchParams.has('socket_timeout'),
+    ).toBe(false);
   });
 });

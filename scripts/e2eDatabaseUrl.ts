@@ -4,6 +4,10 @@ const E2E_DATABASE_CONNECTION_OPTIONS = {
   connect_timeout: '30',
   pool_timeout: '60',
 } as const;
+// Only for the web server under test: a query stuck on a dropped connection fails
+// with a logged error within the test timeout instead of hanging silently.
+// DB preparation is left without it because its statements can run longer.
+const E2E_WEB_SERVER_SOCKET_TIMEOUT_SECONDS = '20';
 
 export function requireE2EDatabaseUrl(value: string | undefined) {
   const databaseUrl = value?.trim();
@@ -43,6 +47,17 @@ export function configureE2EDatabaseUrl(value: string | undefined) {
   )) {
     parsedUrl.searchParams.set(name, optionValue);
   }
+
+  return parsedUrl.toString();
+}
+
+export function configureE2EWebServerDatabaseUrl(value: string | undefined) {
+  const parsedUrl = new URL(configureE2EDatabaseUrl(value));
+
+  parsedUrl.searchParams.set(
+    'socket_timeout',
+    E2E_WEB_SERVER_SOCKET_TIMEOUT_SECONDS,
+  );
 
   return parsedUrl.toString();
 }
