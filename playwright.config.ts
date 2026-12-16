@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { config as loadEnv } from 'dotenv';
 
-import { configureE2EDatabaseUrl } from './scripts/e2eDatabaseUrl';
+import { configureE2EWebServerDatabaseUrl } from './scripts/e2eDatabaseUrl';
 
 loadEnv({ path: '.env.local', quiet: true });
 loadEnv({ quiet: true });
@@ -13,7 +13,7 @@ const databaseConnectionMode =
   process.env.DATABASE_CONNECTION_MODE ?? 'serverless';
 const databaseUrl =
   playwrightDatabaseUrl && databaseConnectionMode === 'direct'
-    ? configureE2EDatabaseUrl(playwrightDatabaseUrl)
+    ? configureE2EWebServerDatabaseUrl(playwrightDatabaseUrl)
     : (playwrightDatabaseUrl ?? process.env.DATABASE_URL);
 const webServerCommand = isCI
   ? 'npm run start -- --hostname localhost --port 3100'
