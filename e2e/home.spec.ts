@@ -124,7 +124,7 @@ test('홈에서 locale prefix를 중복하지 않고 언어를 전환한다', as
     .click();
   await page.getByRole('menuitem', { name: /한국어/ }).click();
 
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/ko');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('html')).toHaveClass(/dark/);

@@ -22,23 +22,23 @@ describe('sitemap metadata route', () => {
     ]);
   });
 
-  it('한국어 공개 URL에는 기본 locale prefix를 붙이지 않는다', async () => {
+  it('한국어 공개 URL에는 /ko prefix를 붙인다', async () => {
     const entries = await sitemap();
     const urls = entries.map(({ url }) => url);
 
     expect(urls).toEqual(
       expect.arrayContaining([
-        'https://daily-device.vercel.app/',
-        'https://daily-device.vercel.app/products',
-        'https://daily-device.vercel.app/products/discounts',
-        'https://daily-device.vercel.app/terms',
-        'https://daily-device.vercel.app/privacy',
-        'https://daily-device.vercel.app/cookies',
+        'https://daily-device.vercel.app/ko',
+        'https://daily-device.vercel.app/ko/products',
+        'https://daily-device.vercel.app/ko/products/discounts',
+        'https://daily-device.vercel.app/ko/terms',
+        'https://daily-device.vercel.app/ko/privacy',
+        'https://daily-device.vercel.app/ko/cookies',
       ]),
     );
-    expect(urls.some((url) => new URL(url).pathname.startsWith('/ko'))).toBe(
-      false,
-    );
+    expect(
+      urls.every((url) => /^\/(ko|en)(\/|$)/.test(new URL(url).pathname)),
+    ).toBe(true);
   });
 
   it('영어 공개 URL에는 /en prefix를 붙인다', async () => {
@@ -61,9 +61,9 @@ describe('sitemap metadata route', () => {
 
     expect(urls).toEqual(
       expect.arrayContaining([
-        'https://daily-device.vercel.app/products/mice',
+        'https://daily-device.vercel.app/ko/products/mice',
         'https://daily-device.vercel.app/en/products/mice',
-        'https://daily-device.vercel.app/products/mice/breeze-mouse-desk',
+        'https://daily-device.vercel.app/ko/products/mice/breeze-mouse-desk',
         'https://daily-device.vercel.app/en/products/mice/breeze-mouse-desk',
       ]),
     );
@@ -81,21 +81,21 @@ describe('sitemap metadata route', () => {
   it('공개 URL만 production origin으로 생성하고 query와 fragment는 넣지 않는다', async () => {
     const entries = await sitemap();
     const allowedPaths = new Set([
-      '/',
+      '/ko',
       '/en',
-      '/products',
+      '/ko/products',
       '/en/products',
-      '/products/discounts',
+      '/ko/products/discounts',
       '/en/products/discounts',
-      '/terms',
+      '/ko/terms',
       '/en/terms',
-      '/privacy',
+      '/ko/privacy',
       '/en/privacy',
-      '/cookies',
+      '/ko/cookies',
       '/en/cookies',
-      '/products/mice',
+      '/ko/products/mice',
       '/en/products/mice',
-      '/products/mice/breeze-mouse-desk',
+      '/ko/products/mice/breeze-mouse-desk',
       '/en/products/mice/breeze-mouse-desk',
     ]);
 
