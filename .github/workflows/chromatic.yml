@@ -2,6 +2,17 @@ name: Chromatic
 
 on:
   push:
+    # Skip pushes that only touch files no story can import, to save Chromatic snapshots.
+    paths-ignore:
+      - '**/*.md'
+      - 'e2e/**'
+      - 'playwright.config.ts'
+      - 'test/**'
+      - 'scripts/**'
+      - 'prisma/**'
+      - 'src/app/api-routes/**'
+      - '.github/workflows/e2e.yml'
+      - '.github/workflows/quality.yml'
   workflow_dispatch:
 
 permissions:
