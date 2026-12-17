@@ -166,11 +166,11 @@ npm run build-storybook
 
 ## CI/CD
 
-| 시점               | 검증과 배포                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| Pull request       | format·unit·type·lint, Storybook build·접근성, production build, Chromium E2E, Vercel Preview |
-| Branch push        | Chromatic Storybook 배포와 시각적 변경·interaction 검사                                       |
-| `main` 브랜치 반영 | 품질 검사와 E2E 재실행, Vercel Production 배포                                                |
+| 시점               | 검증과 배포                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Pull request       | format·unit·type·lint, Storybook build·접근성, production build, Chromium E2E, Vercel Preview     |
+| Branch push        | Chromatic Storybook 배포와 시각적 변경·interaction 검사 (문서·E2E·DB·API 서버 코드만 바뀌면 생략) |
+| `main` 브랜치 반영 | 품질 검사와 E2E 재실행, Vercel Production 배포                                                    |
 
 E2E는 운영 DB와 분리된 전용 테스트 DB의 스키마와 seed를 준비한 뒤 실행합니다. 로컬과 Vercel build는 공개 상품 경로 전체를 생성하고, GitHub Actions의 E2E build만 대표 경로로 범위를 줄입니다. 정적 생성 범위 축소와 DB 연결 설정 개선 과정은 [회고](./RETROSPECTIVE.md#github-actions-정적-생성-병목-개선)에 기록했습니다.
 
