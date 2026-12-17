@@ -28,7 +28,7 @@ describe('Product JSON-LD', () => {
       name: '브리즈 마우스',
       description: '일상용 무선 마우스',
       category: '마우스',
-      url: 'https://daily-device.vercel.app/products/mice/breeze-mouse-desk',
+      url: 'https://daily-device.vercel.app/ko/products/mice/breeze-mouse-desk',
     },
     {
       locale: 'en',

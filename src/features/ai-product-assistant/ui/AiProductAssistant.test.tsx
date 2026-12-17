@@ -543,7 +543,7 @@ describe('AiProductAssistant', () => {
     expect(screen.getByText('90,000원')).toBeVisible();
     expect(screen.getByRole('link', { name: /상품 보기/ })).toHaveAttribute(
       'href',
-      '/products/mice/large-mouse',
+      '/ko/products/mice/large-mouse',
     );
   });
 

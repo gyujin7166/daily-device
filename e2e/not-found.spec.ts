@@ -15,7 +15,7 @@ const localeCases = [
     title: '페이지를 찾을 수 없습니다.',
     homeLabel: '← 홈으로 돌아가기',
     homeHref: '/ko',
-    canonicalHomePath: '/',
+    canonicalHomePath: '/ko',
   },
   {
     locale: 'en',

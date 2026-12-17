@@ -15,10 +15,9 @@ async function expectPublicAlternates(
   locale: Locale,
   pathname: string,
 ) {
-  const urls = {
-    ko: `${SITE_ORIGIN}${pathname}`,
-    en: `${SITE_ORIGIN}/en${pathname === '/' ? '' : pathname}`,
-  };
+  const localizedUrl = (language: Locale) =>
+    `${SITE_ORIGIN}/${language}${pathname === '/' ? '' : pathname}`;
+  const urls = { ko: localizedUrl('ko'), en: localizedUrl('en') };
   const canonical = page.locator('head link[rel="canonical"]');
 
   await expect(canonical).toHaveCount(1);
@@ -66,10 +65,7 @@ test.beforeEach(async ({ context }) => {
 
 for (const locale of routing.locales) {
   const messages = locale === routing.defaultLocale ? koMessages : enMessages;
-  const path = (href: string) =>
-    locale === routing.defaultLocale
-      ? href
-      : `/${locale}${href === '/' ? '' : href}`;
+  const path = (href: string) => `/${locale}${href === '/' ? '' : href}`;
 
   test(`${locale} 공개 페이지의 HTML title·canonical·hreflang과 검색·로그인의 noindex를 표시한다`, async ({
     page,
