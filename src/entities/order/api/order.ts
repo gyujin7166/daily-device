@@ -56,6 +56,15 @@ export const createOrder = (
     body: JSON.stringify(data),
   });
 
+export const confirmDemoPayment = (
+  orderNumber: string,
+): Promise<OrderPurchaseSummary> =>
+  fetchApi('/api/payments/demo/confirm', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderNumber }),
+  });
+
 export const cancelOrder = (
   orderNumber: string,
 ): Promise<OrderActionResponse> =>

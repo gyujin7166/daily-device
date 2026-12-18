@@ -118,15 +118,18 @@ test('로그인 사용자가 장바구니 상품을 데모 결제하고 주문 �
     exact: true,
   });
   await expect(demoPaymentButton).toBeEnabled();
-  const orderResponsePromise = page.waitForResponse(
+  const confirmResponsePromise = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/api/orders' &&
+      new URL(response.url()).pathname === '/api/payments/demo/confirm' &&
       response.request().method() === 'POST',
   );
   await demoPaymentButton.click();
-  const createdOrder = (await (await orderResponsePromise).json()) as {
+  const confirmResponse = await confirmResponsePromise;
+  expect(confirmResponse.status()).toBe(200);
+  const createdOrder = (await confirmResponse.json()) as {
     items: OrderPurchaseSummary;
   };
+  expect(createdOrder.items.status).toBe('CONFIRMED');
 
   await expect(page).toHaveURL(/\/my\/orders$/, {
     timeout: REMOTE_STATE_TIMEOUT,

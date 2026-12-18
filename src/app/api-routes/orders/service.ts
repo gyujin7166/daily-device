@@ -317,7 +317,6 @@ type CreateOrderParams = {
     address2?: string;
   };
   deliveryDate?: string | null;
-  status?: OrderStatus;
 };
 
 type CreateOrderResult = OrderPurchaseSummary & {
@@ -345,9 +344,7 @@ export async function assertUserAddressOwnership(
 export async function createOrderForUser(
   params: CreateOrderParams,
 ): Promise<CreateOrderResult> {
-  const { userId, items, userAddressId, shipping, deliveryDate, status } =
-    params;
-  const normalizedStatus = status ?? OrderStatus.CONFIRMED;
+  const { userId, items, userAddressId, shipping, deliveryDate } = params;
   const isBuyNow = Boolean(params.isBuyNow);
 
   return prisma.$transaction(async (tx) => {
@@ -472,41 +469,12 @@ export async function createOrderForUser(
         orderNumber,
         userId,
         deliveryDate: deliveryDate ? new Date(deliveryDate) : null,
-        status: normalizedStatus,
+        // 확정은 결제 수단별 confirm에서만 한다. 생성 시점에는 항상 결제 대기 상태다.
+        status: OrderStatus.PENDING,
         isBuyNow,
       },
       select: { id: true, orderNumber: true, status: true },
     });
-
-    if (normalizedStatus === OrderStatus.CONFIRMED && !isBuyNow) {
-      const cart = await tx.cart.findFirst({
-        where: { userId },
-        select: { id: true },
-      });
-
-      if (cart) {
-        const orderedCartItemConditions = Array.from(
-          new Map(
-            validatedItems.map((it) => [
-              `${it.productId}:${it.productColorId ?? 'null'}`,
-              {
-                productId: it.productId,
-                productColorId: it.productColorId ?? null,
-              },
-            ]),
-          ).values(),
-        );
-
-        if (orderedCartItemConditions.length > 0) {
-          await tx.cartItem.deleteMany({
-            where: {
-              cartId: cart.id,
-              OR: orderedCartItemConditions,
-            },
-          });
-        }
-      }
-    }
 
     await tx.orderShipping.create({
       data: {

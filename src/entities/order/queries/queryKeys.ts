@@ -11,6 +11,8 @@ export const orderQueryKeys = {
     [...orderQueryKeys.list(), 'suspensePaged', mode, page, limit] as const,
   createOrderMutation: () =>
     [...orderQueryKeys.all, 'createOrderMutation'] as const,
+  confirmDemoPaymentMutation: () =>
+    [...orderQueryKeys.all, 'confirmDemoPaymentMutation'] as const,
   cancelOrderMutation: () =>
     [...orderQueryKeys.all, 'cancelOrderMutation'] as const,
   confirmDeliveryMutation: () =>

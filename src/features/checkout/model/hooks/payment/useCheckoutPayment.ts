@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useCartPendingStore } from '@entities/cart/model/store/cartPendingStore';
 import type { UserCartItem } from '@entities/cart/model/types';
 import { cartMutationKeys } from '@entities/cart/queries/queryKeys';
+import { useConfirmDemoPayment } from '@entities/order/queries/useConfirmDemoPayment';
 import { useCreateOrder } from '@entities/order/queries/useCreateOrder';
 
 import {
@@ -31,7 +32,7 @@ import {
   useCheckoutStore,
 } from '../../store/checkoutStore';
 
-import type { CheckoutOrderStatus, CheckoutPaymentMethod } from '../../payment';
+import type { CheckoutPaymentMethod } from '../../payment';
 
 type UseCheckoutPaymentOptions = {
   items: UserCartItem[];
@@ -51,6 +52,7 @@ export function useCheckoutPayment(options: UseCheckoutPaymentOptions) {
     (state) => state.selectedAddressId,
   );
   const { mutateAsync, isPending } = useCreateOrder();
+  const { mutateAsync: confirmDemoPayment } = useConfirmDemoPayment();
   const cartUpsertMutationCount = useIsMutating({
     mutationKey: cartMutationKeys.addToCart(),
   });
@@ -125,12 +127,12 @@ export function useCheckoutPayment(options: UseCheckoutPaymentOptions) {
     }
   };
 
-  const buildOrderPayload = (status: CheckoutOrderStatus) =>
+  // 주문 상태는 서버가 정한다. 생성 시점에는 항상 PENDING이고 결제 수단별 confirm에서 확정된다.
+  const buildOrderPayload = () =>
     buildCheckoutOrderPayload({
       checkoutItems,
       selectedAddressId,
       shipping,
-      status,
       isBuyNow,
     });
 
@@ -150,7 +152,7 @@ export function useCheckoutPayment(options: UseCheckoutPaymentOptions) {
     try {
       setIsRequestingPayment(true);
       // 외부 결제 승인 전에는 주문을 PENDING으로 만들고, 성공 callback에서 최종 승인한다.
-      const order = await mutateAsync(buildOrderPayload('PENDING'));
+      const order = await mutateAsync(buildOrderPayload());
 
       if (!order?.orderNumber) {
         throw new Error(t('errors.createOrderFailed'));
@@ -191,8 +193,9 @@ export function useCheckoutPayment(options: UseCheckoutPaymentOptions) {
 
     try {
       setIsDemoProcessing(true);
-      // 데모 결제는 외부 승인 단계가 없으므로 주문을 바로 확정 상태로 생성한다.
-      const order = await mutateAsync(buildOrderPayload('CONFIRMED'));
+      // 데모 결제도 PENDING 주문을 만든 뒤 서버의 데모 confirm에서 확정한다.
+      const pendingOrder = await mutateAsync(buildOrderPayload());
+      const order = await confirmDemoPayment(pendingOrder.orderNumber);
       if (order?.status === 'CONFIRMED') {
         trackPurchaseEvent({
           transactionId: order.orderNumber,

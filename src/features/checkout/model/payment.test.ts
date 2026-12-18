@@ -142,7 +142,6 @@ describe('checkout order', () => {
       checkoutItems,
       selectedAddressId: 7,
       shipping,
-      status: 'PENDING',
       isBuyNow: false,
     });
 
@@ -152,7 +151,6 @@ describe('checkout order', () => {
         { productId: 20, productColorId: undefined, quantity: 1 },
       ],
       userAddressId: 7,
-      status: 'PENDING',
       isBuyNow: false,
     });
     expect(payload).not.toHaveProperty('shipping');
@@ -163,13 +161,15 @@ describe('checkout order', () => {
       checkoutItems,
       selectedAddressId: null,
       shipping,
-      status: 'CONFIRMED',
       isBuyNow: true,
     });
 
-    expect(payload).toMatchObject({
+    expect(payload).toEqual({
+      items: [
+        { productId: 10, productColorId: 3, quantity: 2 },
+        { productId: 20, productColorId: undefined, quantity: 1 },
+      ],
       shipping,
-      status: 'CONFIRMED',
       isBuyNow: true,
     });
     expect(payload).not.toHaveProperty('userAddressId');

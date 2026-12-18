@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { OrderStatus } from '@prisma/client';
 import { z } from 'zod';
 
 import type { OrderListItem, OrdersMode } from '@entities/order/model/types';
@@ -62,7 +61,6 @@ const createOrderBodySchema = z.object({
   ),
   shipping: shippingSchema.optional(),
   deliveryDate: z.string().nullable().optional(),
-  status: z.enum(OrderStatus).optional(),
 });
 
 type GetData = ApiResponse<
@@ -140,7 +138,6 @@ export async function POST(request: Request) {
           }
         : undefined,
       deliveryDate: payload.deliveryDate ?? null,
-      status: payload.status ?? OrderStatus.CONFIRMED,
       isBuyNow: Boolean(payload.isBuyNow),
     };
 

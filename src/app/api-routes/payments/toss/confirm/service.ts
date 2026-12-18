@@ -2,9 +2,11 @@ import 'server-only';
 
 import { OrderStatus } from '@prisma/client';
 
+import {
+  buildConfirmedPurchaseSummary,
+  confirmPendingOrder,
+} from '@app/api-routes/orders/confirmPendingOrder';
 import { expirePendingOrders } from '@app/api-routes/orders/expirePendingOrders';
-
-import type { OrderPurchaseSummary } from '@entities/order/model/types';
 
 import {
   BadRequestError,
@@ -88,22 +90,8 @@ export async function confirmTossPaymentForUser({
     throw new ForbiddenError();
   }
 
-  const calculatedAmount = order.orderItems.reduce(
-    (sum, item) => sum + Number(item.price) * item.quantity,
-    0,
-  );
-  const purchaseSummary: OrderPurchaseSummary = {
-    orderNumber: order.orderNumber,
-    status: OrderStatus.CONFIRMED,
-    totalAmount: calculatedAmount,
-    items: order.orderItems.map((item) => ({
-      productId: item.productId,
-      productName: item.productName,
-      colorName: item.colorName,
-      price: Number(item.price),
-      quantity: item.quantity,
-    })),
-  };
+  const purchaseSummary = buildConfirmedPurchaseSummary(order);
+  const calculatedAmount = purchaseSummary.totalAmount;
 
   if (order.status === OrderStatus.CONFIRMED) {
     return {
@@ -115,9 +103,6 @@ export async function confirmTossPaymentForUser({
   if (order.status !== OrderStatus.PENDING) {
     throw new ConflictError('Invalid order status');
   }
-
-  const isBuyNowOrder =
-    Boolean(order.isBuyNow) || order.orderNumber.startsWith('BN-');
 
   if (amountValue !== calculatedAmount) {
     throw new BadRequestError('Amount mismatch');
@@ -151,51 +136,13 @@ export async function confirmTossPaymentForUser({
     };
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.order.update({
-      where: { id: order.id },
-      data: { status: OrderStatus.CONFIRMED },
-    });
-
-    await tx.orderPayment.upsert({
-      where: { orderId: order.id },
-      create: {
-        orderId: order.id,
-        ...buildPaymentData(data, paymentKey, calculatedAmount),
-      },
-      update: buildPaymentData(data, paymentKey, calculatedAmount),
-    });
-
-    if (!isBuyNowOrder) {
-      const cart = await tx.cart.findFirst({
-        where: { userId: order.userId },
-        select: { id: true },
-      });
-
-      if (cart) {
-        const orderedCartItemConditions = Array.from(
-          new Map(
-            order.orderItems.map((item) => [
-              `${item.productId}:${item.productColorId ?? 'null'}`,
-              {
-                productId: item.productId,
-                productColorId: item.productColorId ?? null,
-              },
-            ]),
-          ).values(),
-        );
-
-        if (orderedCartItemConditions.length > 0) {
-          await tx.cartItem.deleteMany({
-            where: {
-              cartId: cart.id,
-              OR: orderedCartItemConditions,
-            },
-          });
-        }
-      }
-    }
-  });
+  await prisma.$transaction((tx) =>
+    confirmPendingOrder(
+      tx,
+      order,
+      buildPaymentData(data, paymentKey, calculatedAmount),
+    ),
+  );
 
   return {
     status: 200,

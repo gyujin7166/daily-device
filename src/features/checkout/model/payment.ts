@@ -2,7 +2,6 @@ import type { UserCartItem } from '@entities/cart/model/types';
 import type { CreateOrderRequest } from '@entities/order/model/types';
 
 export type CheckoutPaymentMethod = 'test' | 'demo';
-export type CheckoutOrderStatus = 'PENDING' | 'CONFIRMED';
 
 type CheckoutShippingPayload = {
   recipientName: string;
@@ -34,7 +33,6 @@ type BuildCheckoutOrderPayloadParams = {
   checkoutItems: UserCartItem[];
   selectedAddressId: number | null;
   shipping: CheckoutShippingPayload;
-  status: CheckoutOrderStatus;
   isBuyNow: boolean;
 };
 
@@ -121,7 +119,6 @@ export const buildCheckoutOrderPayload = ({
   checkoutItems,
   selectedAddressId,
   shipping,
-  status,
   isBuyNow,
 }: BuildCheckoutOrderPayloadParams): CreateOrderRequest => {
   const items = checkoutItems.map((item) => ({
@@ -134,7 +131,6 @@ export const buildCheckoutOrderPayload = ({
     return {
       items,
       userAddressId: selectedAddressId,
-      status,
       isBuyNow,
     };
   }
@@ -142,7 +138,6 @@ export const buildCheckoutOrderPayload = ({
   return {
     items,
     shipping,
-    status,
     isBuyNow,
   };
 };
