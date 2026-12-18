@@ -5,7 +5,7 @@ import { confirmTossPaymentForUser } from './service';
 const mocks = vi.hoisted(() => ({
   findOrder: vi.fn(),
   transaction: vi.fn(),
-  updateOrder: vi.fn(),
+  updateOrders: vi.fn(),
   upsertPayment: vi.fn(),
   findCart: vi.fn(),
   deleteCartItems: vi.fn(),
@@ -66,11 +66,12 @@ describe('Toss confirm purchase summary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.findOrder.mockResolvedValue(order);
+    mocks.updateOrders.mockResolvedValue({ count: 1 });
     mocks.findCart.mockResolvedValue({ id: 10 });
     mocks.transaction.mockImplementation(
       async (callback: (tx: unknown) => unknown) =>
         callback({
-          order: { update: mocks.updateOrder },
+          order: { updateMany: mocks.updateOrders },
           orderPayment: { upsert: mocks.upsertPayment },
           cart: { findFirst: mocks.findCart },
           cartItem: { deleteMany: mocks.deleteCartItems },
@@ -96,8 +97,8 @@ describe('Toss confirm purchase summary', () => {
       status: 200,
       body: { items: summary, message: 'Payment confirmed' },
     });
-    expect(mocks.updateOrder).toHaveBeenCalledWith({
-      where: { id: 301 },
+    expect(mocks.updateOrders).toHaveBeenCalledWith({
+      where: { id: 301, status: 'PENDING' },
       data: { status: 'CONFIRMED' },
     });
     expect(mocks.upsertPayment).toHaveBeenCalledOnce();

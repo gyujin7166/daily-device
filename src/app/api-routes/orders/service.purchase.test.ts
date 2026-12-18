@@ -56,14 +56,14 @@ describe('주문 생성 purchase summary', () => {
     mocks.cartFindFirst.mockResolvedValue({ id: 1 });
   });
 
-  it.each(['CONFIRMED', 'PENDING'] as const)(
-    '%s 응답에는 DB 할인 가격·검증된 수량·상품만 포함한다',
-    async (status) => {
-      const result = await createOrderForUser({ ...params, status });
+  it.each([false, true])(
+    'PENDING 응답에는 DB 할인 가격·검증된 수량·상품만 포함하고 장바구니는 확정 전까지 유지한다 (buyNow=%s)',
+    async (isBuyNow) => {
+      const result = await createOrderForUser({ ...params, isBuyNow });
       expect(result).toEqual({
         id: 301,
         orderNumber: 'DD-server',
-        status,
+        status: 'PENDING',
         totalAmount: 800_000,
         items: [
           {
@@ -75,24 +75,17 @@ describe('주문 생성 purchase summary', () => {
           },
         ],
       });
+      expect(mocks.orderCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ status: 'PENDING', isBuyNow }),
+        }),
+      );
       expect(mocks.itemsCreateMany).toHaveBeenCalledWith({
         data: [expect.objectContaining({ price: 80_000, quantity: 10 })],
       });
-      expect(mocks.cartDelete).toHaveBeenCalledTimes(
-        status === 'CONFIRMED' ? 1 : 0,
-      );
+      expect(mocks.cartDelete).not.toHaveBeenCalled();
     },
   );
-
-  it('buyNow 확정 주문도 같은 요약을 반환하며 장바구니를 지우지 않는다', async () => {
-    const result = await createOrderForUser({
-      ...params,
-      isBuyNow: true,
-      status: 'CONFIRMED',
-    });
-    expect(result).toHaveProperty('items.0.price', 80_000);
-    expect(mocks.cartDelete).not.toHaveBeenCalled();
-  });
 
   it('잘못된 색상은 주문 생성 전에 거부한다', async () => {
     mocks.productColorFindMany.mockResolvedValue([]);

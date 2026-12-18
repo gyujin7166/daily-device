@@ -39,7 +39,6 @@ export type CreateOrderRequest = {
     address2?: string;
   };
   deliveryDate?: string;
-  status?: 'PENDING' | 'CONFIRMED';
 };
 
 export type OrderListItem = Omit<

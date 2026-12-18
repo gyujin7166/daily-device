@@ -13,6 +13,7 @@ import { useCheckoutPayment } from './useCheckoutPayment';
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
+  confirmDemo: vi.fn(),
   replace: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
@@ -22,6 +23,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@tanstack/react-query', () => ({ useIsMutating: () => 0 }));
 vi.mock('@entities/order/queries/useCreateOrder', () => ({
   useCreateOrder: () => ({ mutateAsync: mocks.create, isPending: false }),
+}));
+vi.mock('@entities/order/queries/useConfirmDemoPayment', () => ({
+  useConfirmDemoPayment: () => ({
+    mutateAsync: mocks.confirmDemo,
+    isPending: false,
+  }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@shared/lib/i18n/navigation', () => ({
@@ -62,7 +69,11 @@ describe('checkout purchase', () => {
     window.sessionStorage.clear();
     useCheckoutStore.getState().actions.resetCheckoutState();
     useCheckoutStore.getState().actions.setSelectedAddressId(1);
-    mocks.create.mockResolvedValue(summary);
+    mocks.create.mockResolvedValue({ ...summary, status: 'PENDING' });
+    mocks.confirmDemo.mockImplementation(async () => {
+      const { id: _id, ...confirmed } = summary;
+      return confirmed;
+    });
     mocks.sdk.mockResolvedValue(() => ({
       requestPayment: mocks.requestPayment,
     }));
@@ -74,14 +85,16 @@ describe('checkout purchase', () => {
     vi.unstubAllEnvs();
   });
 
-  it('CONFIRMED 응답의 주문번호·서버 금액·상품만 purchase로 보내고 완료한다', async () => {
+  it('PENDING 주문을 만든 뒤 데모 확정 응답의 주문번호·서버 금액·상품만 purchase로 보내고 완료한다', async () => {
     const gtag = vi.fn();
     vi.stubGlobal('gtag', gtag);
     const { result } = setupDemo();
     await act(async () => result.current.handlePay());
 
-    expect(mocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'CONFIRMED' }),
+    expect(mocks.create).toHaveBeenCalledOnce();
+    expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('status');
+    expect(mocks.confirmDemo).toHaveBeenCalledExactlyOnceWith(
+      summary.orderNumber,
     );
     expect(gtag).toHaveBeenCalledExactlyOnceWith('event', 'purchase', {
       transaction_id: summary.orderNumber,
@@ -114,6 +127,7 @@ describe('checkout purchase', () => {
     mocks.create.mockRejectedValue(new Error('Order failed'));
     const { result } = setupDemo();
     await act(async () => result.current.handlePay());
+    expect(mocks.confirmDemo).not.toHaveBeenCalled();
     expect(window.gtag).not.toHaveBeenCalled();
     expect(mocks.replace).not.toHaveBeenCalled();
     expect(mocks.error).toHaveBeenCalledOnce();
@@ -122,12 +136,15 @@ describe('checkout purchase', () => {
     );
   });
 
-  it('CONFIRMED가 아닌 주문은 purchase를 보내지 않는다', async () => {
+  it('데모 확정 실패에는 purchase와 완료 이동이 없다', async () => {
     vi.stubGlobal('gtag', vi.fn());
-    mocks.create.mockResolvedValue({ ...summary, status: 'PENDING' });
+    mocks.confirmDemo.mockRejectedValue(new Error('Confirm failed'));
     const { result } = setupDemo();
     await act(async () => result.current.handlePay());
     expect(window.gtag).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.success).not.toHaveBeenCalled();
+    expect(mocks.error).toHaveBeenCalledOnce();
   });
 
   it.each(['missing', 'throwing'] as const)(
@@ -169,9 +186,11 @@ describe('checkout purchase', () => {
       );
       await act(async () => result.current.handlePay());
       expect(mocks.create).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'PENDING', isBuyNow }),
+        expect.objectContaining({ isBuyNow }),
       );
+      expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('status');
       expect(mocks.requestPayment).toHaveBeenCalledOnce();
+      expect(mocks.confirmDemo).not.toHaveBeenCalled();
       expect(window.gtag).not.toHaveBeenCalled();
       expect(window.sessionStorage.getItem(CHECKOUT_ENTRY_STORAGE_KEY)).toBe(
         isBuyNow ? 'buyNow' : 'cart',
