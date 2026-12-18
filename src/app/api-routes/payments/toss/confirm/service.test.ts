@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ConflictError } from '@shared/lib/errors/httpError';
+
 import { confirmTossPaymentForUser } from './service';
 
 const mocks = vi.hoisted(() => ({
   findOrder: vi.fn(),
+  findCurrentOrder: vi.fn(),
   transaction: vi.fn(),
   updateOrders: vi.fn(),
   upsertPayment: vi.fn(),
@@ -17,7 +20,7 @@ vi.mock('@app/api-routes/orders/expirePendingOrders', () => ({
 }));
 vi.mock('prisma/prismaClientSingleton', () => ({
   default: {
-    order: { findFirst: mocks.findOrder },
+    order: { findFirst: mocks.findOrder, findUnique: mocks.findCurrentOrder },
     $transaction: mocks.transaction,
   },
 }));
@@ -91,6 +94,125 @@ describe('Toss confirm purchase summary', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  const confirmUrl = 'https://api.tosspayments.com/v1/payments/confirm';
+  const cancelUrl =
+    'https://api.tosspayments.com/v1/payments/test-payment-key/cancel';
+  const getFetchCall = (url: string) =>
+    vi.mocked(fetch).mock.calls.find(([calledUrl]) => calledUrl === url);
+  const mockCancelResponse = (response: Response) =>
+    vi
+      .mocked(fetch)
+      .mockImplementation(async (url) =>
+        url === cancelUrl
+          ? response
+          : Response.json({ paymentKey: 'test-payment-key', status: 'DONE' }),
+      );
+
+  it('승인 요청에 paymentKey 멱등키를 보내 재요청이 중복 승인되지 않게 한다', async () => {
+    await confirmTossPaymentForUser(params);
+    expect(getFetchCall(confirmUrl)?.[1]?.headers).toMatchObject({
+      'Idempotency-Key': 'test-payment-key',
+    });
+  });
+
+  it('승인 후 DB 저장이 실패하고 주문이 확정되지 않았다면 결제를 취소한다', async () => {
+    mocks.transaction.mockRejectedValue(new Error('DB failed'));
+    mocks.findCurrentOrder.mockResolvedValue({
+      status: 'PENDING',
+      payment: null,
+    });
+    mockCancelResponse(Response.json({ status: 'CANCELED' }));
+
+    await expect(confirmTossPaymentForUser(params)).rejects.toMatchObject({
+      status: 500,
+      message: 'Order could not be confirmed. The payment was cancelled.',
+    });
+    const cancelCall = getFetchCall(cancelUrl);
+    expect(cancelCall?.[1]).toMatchObject({
+      method: 'POST',
+      headers: expect.objectContaining({
+        'Idempotency-Key': 'test-payment-key',
+      }),
+    });
+    expect(JSON.parse(String(cancelCall?.[1]?.body))).toHaveProperty(
+      'cancelReason',
+    );
+  });
+
+  it('승인 중 주문이 만료되어 확정할 수 없으면 결제를 취소하고 409로 응답한다', async () => {
+    mocks.updateOrders.mockResolvedValue({ count: 0 });
+    mocks.findCurrentOrder.mockResolvedValue({
+      status: 'EXPIRED',
+      payment: null,
+    });
+    mockCancelResponse(Response.json({ status: 'CANCELED' }));
+
+    await expect(confirmTossPaymentForUser(params)).rejects.toMatchObject({
+      status: 409,
+      message: 'Order could not be confirmed. The payment was cancelled.',
+    });
+    expect(getFetchCall(cancelUrl)).toBeDefined();
+  });
+
+  it('동시 요청이 같은 결제로 먼저 확정했다면 취소하지 않고 성공으로 응답한다', async () => {
+    mocks.transaction.mockRejectedValue(
+      new ConflictError('Invalid order status'),
+    );
+    mocks.findCurrentOrder.mockResolvedValue({
+      status: 'CONFIRMED',
+      payment: { paymentKey: 'test-payment-key' },
+    });
+
+    const result = await confirmTossPaymentForUser(params);
+
+    expect(result).toEqual({
+      status: 200,
+      body: { items: summary, message: 'Order already confirmed' },
+    });
+    expect(getFetchCall(cancelUrl)).toBeUndefined();
+  });
+
+  it('주문 상태를 다시 확인할 수 없으면 정상 결제를 취소하지 않도록 원래 에러만 반환한다', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    mocks.transaction.mockRejectedValue(new Error('DB failed'));
+    mocks.findCurrentOrder.mockRejectedValue(new Error('DB down'));
+
+    await expect(confirmTossPaymentForUser(params)).rejects.toThrow(
+      'DB failed',
+    );
+    expect(getFetchCall(cancelUrl)).toBeUndefined();
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('manual check required'),
+      { orderNumber: 'DD-server' },
+    );
+    consoleError.mockRestore();
+  });
+
+  it('결제 취소까지 실패하면 수동 환불이 필요하다고 기록하고 원래 에러를 반환한다', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    mocks.transaction.mockRejectedValue(new Error('DB failed'));
+    mocks.findCurrentOrder.mockResolvedValue({
+      status: 'PENDING',
+      payment: null,
+    });
+    mockCancelResponse(
+      Response.json({ message: 'cancel failed' }, { status: 500 }),
+    );
+
+    await expect(confirmTossPaymentForUser(params)).rejects.toThrow(
+      'DB failed',
+    );
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('manual refund required'),
+      { orderNumber: 'DD-server' },
+    );
+    consoleError.mockRestore();
+  });
+
   it('Toss 승인과 DB 확정 후 raw payload 없이 비식별 요약을 반환한다', async () => {
     const result = await confirmTossPaymentForUser(params);
     expect(result).toEqual({
@@ -142,13 +264,6 @@ describe('Toss confirm purchase summary', () => {
     expect(result.status).toBe(400);
     expect(mocks.transaction).not.toHaveBeenCalled();
     expect(result.body.items).not.toHaveProperty('orderNumber');
-  });
-
-  it('DB transaction 실패는 성공 요약을 반환하지 않는다', async () => {
-    mocks.transaction.mockRejectedValue(new Error('DB failed'));
-    await expect(confirmTossPaymentForUser(params)).rejects.toThrow(
-      'DB failed',
-    );
   });
 
   it('buyNow는 확정 후 장바구니를 정리하지 않는다', async () => {
