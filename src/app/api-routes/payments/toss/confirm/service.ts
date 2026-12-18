@@ -10,6 +10,7 @@ import { expirePendingOrders } from '@app/api-routes/orders/expirePendingOrders'
 
 import type { OrderPurchaseSummary } from '@entities/order/model/types';
 
+import { API_ERROR_CODE } from '@shared/constants/apiErrorCode';
 import {
   BadRequestError,
   ConflictError,
@@ -33,6 +34,18 @@ import type { Prisma } from '@prisma/client';
 
 const PAYMENT_CANCELLED_MESSAGE =
   'Order could not be confirmed. The payment was cancelled.';
+
+/**
+ * 같은 멱등키의 이전 요청이 아직 처리 중일 때 Toss가 돌려주는 코드다.
+ * 같은 키로 다시 요청하면 이전 요청의 결과를 받으므로, 짧게 기다렸다가 재요청한다.
+ */
+const IDEMPOTENT_REQUEST_PROCESSING = 'IDEMPOTENT_REQUEST_PROCESSING';
+const IDEMPOTENT_RETRY_DELAYS_MS = [1_000, 2_000];
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 type TossConfirmResult = {
   status: number;
@@ -141,7 +154,42 @@ async function recoverFromConfirmFailure({
   throw new HttpError(
     error instanceof HttpError ? error.status : 500,
     PAYMENT_CANCELLED_MESSAGE,
+    API_ERROR_CODE.PAYMENT_CANCELLED,
   );
+}
+
+async function requestTossPaymentConfirm({
+  paymentKey,
+  orderId,
+  amount,
+  secretKey,
+}: {
+  paymentKey: string;
+  orderId: string;
+  amount: number;
+  secretKey: string;
+}) {
+  const request = async () => {
+    const response = await fetch(`${TOSS_PAYMENTS_API_URL}/confirm`, {
+      method: 'POST',
+      headers: buildTossHeaders(secretKey, paymentKey),
+      body: JSON.stringify({ paymentKey, orderId, amount }),
+    });
+    return { response, data: await parseJsonRecord(response) };
+  };
+
+  let result = await request();
+  for (const delayMs of IDEMPOTENT_RETRY_DELAYS_MS) {
+    if (
+      result.response.status !== 409 ||
+      result.data.code !== IDEMPOTENT_REQUEST_PROCESSING
+    ) {
+      break;
+    }
+    await wait(delayMs);
+    result = await request();
+  }
+  return result;
 }
 
 export async function confirmTossPaymentForUser({
@@ -190,17 +238,12 @@ export async function confirmTossPaymentForUser({
     throw new BadRequestError('Amount mismatch');
   }
 
-  const tossResponse = await fetch(`${TOSS_PAYMENTS_API_URL}/confirm`, {
-    method: 'POST',
-    headers: buildTossHeaders(secretKey, paymentKey),
-    body: JSON.stringify({
-      paymentKey,
-      orderId,
-      amount: calculatedAmount,
-    }),
+  const { response: tossResponse, data } = await requestTossPaymentConfirm({
+    paymentKey,
+    orderId,
+    amount: calculatedAmount,
+    secretKey,
   });
-
-  const data = await parseJsonRecord(tossResponse);
 
   if (!tossResponse.ok) {
     const upstreamMessage =

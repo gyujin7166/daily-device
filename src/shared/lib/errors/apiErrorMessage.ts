@@ -4,7 +4,8 @@ import { ApiError, HttpError } from '@shared/lib/errors/httpError';
 export type ApiErrorMessageKey =
   | 'networkRequestFailed'
   | 'requestFailed'
-  | 'invalidResponse';
+  | 'invalidResponse'
+  | 'paymentCancelled';
 
 type ApiErrorTranslator = (key: ApiErrorMessageKey) => string;
 
@@ -12,6 +13,7 @@ const apiErrorMessageKeyByCode = {
   [API_ERROR_CODE.NETWORK_REQUEST_FAILED]: 'networkRequestFailed',
   [API_ERROR_CODE.REQUEST_FAILED]: 'requestFailed',
   [API_ERROR_CODE.INVALID_RESPONSE]: 'invalidResponse',
+  [API_ERROR_CODE.PAYMENT_CANCELLED]: 'paymentCancelled',
 } as const satisfies Record<
   (typeof API_ERROR_CODE)[keyof typeof API_ERROR_CODE],
   ApiErrorMessageKey

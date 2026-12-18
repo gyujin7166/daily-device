@@ -115,6 +115,85 @@ describe('Toss confirm purchase summary', () => {
     });
   });
 
+  const idempotentProcessingResponse = () =>
+    Response.json(
+      {
+        code: 'IDEMPOTENT_REQUEST_PROCESSING',
+        message: '이전 요청이 처리 중입니다.',
+      },
+      { status: 409 },
+    );
+  const countConfirmCalls = () =>
+    vi
+      .mocked(fetch)
+      .mock.calls.filter(([calledUrl]) => calledUrl === confirmUrl).length;
+
+  it('같은 결제의 이전 승인 요청이 처리 중이면 같은 멱등키로 다시 요청해 결과를 받는다', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(idempotentProcessingResponse())
+        .mockResolvedValueOnce(
+          Response.json({ paymentKey: 'test-payment-key', status: 'DONE' }),
+        );
+
+      const resultPromise = confirmTossPaymentForUser(params);
+      await vi.runAllTimersAsync();
+      const result = await resultPromise;
+
+      expect(result).toEqual({
+        status: 200,
+        body: { items: summary, message: 'Payment confirmed' },
+      });
+      expect(countConfirmCalls()).toBe(2);
+      for (const [calledUrl, init] of vi.mocked(fetch).mock.calls) {
+        expect(calledUrl).toBe(confirmUrl);
+        expect(init?.headers).toMatchObject({
+          'Idempotency-Key': 'test-payment-key',
+        });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('재요청 뒤에도 처리 중이면 더 기다리지 않고 Toss 응답을 전달하며 주문을 바꾸지 않는다', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(fetch).mockImplementation(async () =>
+        idempotentProcessingResponse(),
+      );
+
+      const resultPromise = confirmTossPaymentForUser(params);
+      await vi.runAllTimersAsync();
+      const result = await resultPromise;
+
+      expect(result.status).toBe(409);
+      expect(result.body.message).toBe('이전 요청이 처리 중입니다.');
+      expect(countConfirmCalls()).toBe(3);
+      expect(mocks.transaction).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('처리 중이 아닌 Toss 409 응답은 재요청하지 않는다', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json(
+        {
+          code: 'ALREADY_PROCESSED_PAYMENT',
+          message: '이미 처리된 결제입니다.',
+        },
+        { status: 400 },
+      ),
+    );
+
+    const result = await confirmTossPaymentForUser(params);
+
+    expect(result.status).toBe(400);
+    expect(countConfirmCalls()).toBe(1);
+  });
+
   it('승인 후 DB 저장이 실패하고 주문이 확정되지 않았다면 결제를 취소한다', async () => {
     mocks.transaction.mockRejectedValue(new Error('DB failed'));
     mocks.findCurrentOrder.mockResolvedValue({
@@ -126,6 +205,7 @@ describe('Toss confirm purchase summary', () => {
     await expect(confirmTossPaymentForUser(params)).rejects.toMatchObject({
       status: 500,
       message: 'Order could not be confirmed. The payment was cancelled.',
+      code: 'PAYMENT_CANCELLED',
     });
     const cancelCall = getFetchCall(cancelUrl);
     expect(cancelCall?.[1]).toMatchObject({
@@ -150,6 +230,7 @@ describe('Toss confirm purchase summary', () => {
     await expect(confirmTossPaymentForUser(params)).rejects.toMatchObject({
       status: 409,
       message: 'Order could not be confirmed. The payment was cancelled.',
+      code: 'PAYMENT_CANCELLED',
     });
     expect(getFetchCall(cancelUrl)).toBeDefined();
   });
