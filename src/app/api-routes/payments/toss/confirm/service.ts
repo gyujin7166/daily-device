@@ -21,30 +21,22 @@ import type { ApiResponse } from '@shared/types/api';
 
 import prisma from 'prisma/prismaClientSingleton';
 
+import {
+  TOSS_PAYMENTS_API_URL,
+  buildTossHeaders,
+  getStringValue,
+  parseJsonRecord,
+  requestTossPaymentCancel,
+} from '../tossPaymentsClient';
+
 import type { Prisma } from '@prisma/client';
 
-const TOSS_PAYMENTS_API_URL = 'https://api.tosspayments.com/v1/payments';
 const PAYMENT_CANCELLED_MESSAGE =
   'Order could not be confirmed. The payment was cancelled.';
 
 type TossConfirmResult = {
   status: number;
   body: ApiResponse<unknown>;
-};
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const parseJsonRecord = async (
-  response: Response,
-): Promise<Record<string, unknown>> => {
-  const data: unknown = await response.json();
-  return isRecord(data) ? data : {};
-};
-
-const getStringValue = (data: Record<string, unknown>, key: string) => {
-  const value = data[key];
-  return typeof value === 'string' ? value : undefined;
 };
 
 const toJsonPayload = (data: Record<string, unknown>): Prisma.InputJsonValue =>
@@ -70,26 +62,17 @@ const buildPaymentData = (
 });
 
 /**
- * Toss 멱등키는 API 키·주소·메서드 조합으로 구분되므로 승인과 취소에 같은 paymentKey를 써도 서로 섞이지 않는다.
- * 같은 키의 재요청에는 Toss가 첫 응답을 돌려줘 새로고침·중복 요청이 이중 처리되지 않는다.
+ * 승인 후 확정 실패 보상용 취소다. 승인과 같은 paymentKey를 멱등키로 쓰지만 주소가 달라 승인 요청과 섞이지 않는다.
  */
-const buildTossHeaders = (secretKey: string, idempotencyKey: string) => ({
-  Authorization: `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`,
-  'Content-Type': 'application/json',
-  'Idempotency-Key': idempotencyKey,
-});
-
 async function cancelTossPayment(paymentKey: string, secretKey: string) {
   try {
-    const response = await fetch(
-      `${TOSS_PAYMENTS_API_URL}/${encodeURIComponent(paymentKey)}/cancel`,
-      {
-        method: 'POST',
-        headers: buildTossHeaders(secretKey, paymentKey),
-        body: JSON.stringify({ cancelReason: 'Order confirmation failed' }),
-      },
-    );
-    return response.ok;
+    const { ok } = await requestTossPaymentCancel({
+      paymentKey,
+      secretKey,
+      cancelReason: 'Order confirmation failed',
+      idempotencyKey: paymentKey,
+    });
+    return ok;
   } catch {
     return false;
   }

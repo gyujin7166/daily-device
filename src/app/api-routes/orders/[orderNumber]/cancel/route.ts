@@ -27,7 +27,9 @@ export async function POST(
       routeParams,
       'Invalid orderNumber',
     );
-    const result = await cancelOrderByNumber(parsedParams.orderNumber, userId);
+    const result = await cancelOrderByNumber(parsedParams.orderNumber, userId, {
+      tossSecretKey: process.env.TOSS_SECRET_KEY,
+    });
     const response: Data = { message: result.message };
     return NextResponse.json(response, { status: 200 });
   } catch (error) {
