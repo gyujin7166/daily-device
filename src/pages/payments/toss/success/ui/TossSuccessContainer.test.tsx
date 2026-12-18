@@ -156,6 +156,28 @@ describe('Toss success purchase', () => {
     );
   });
 
+  it('결제가 자동 취소된 실패는 서버 영어 메시지 대신 번역된 안내를 보여준다', async () => {
+    server.use(
+      http.post(`${TEST_API_URL}/api/payments/toss/confirm`, () =>
+        HttpResponse.json(
+          {
+            code: 'PAYMENT_CANCELLED',
+            message: 'Order could not be confirmed. The payment was cancelled.',
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+    render(<TossSuccessContainer />);
+    expect(await screen.findByText('paymentCancelled')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Order could not be confirmed. The payment was cancelled.',
+      ),
+    ).not.toBeInTheDocument();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
   it('확정 상태가 아닌 응답은 purchase를 전송하지 않는다', async () => {
     vi.stubGlobal('gtag', vi.fn());
     server.use(
