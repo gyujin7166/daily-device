@@ -9,6 +9,7 @@ import {
   NotFoundError,
   UnauthorizedError,
 } from '@shared/lib/errors/httpError';
+import { maskEmail, maskName } from '@shared/lib/utils/mask';
 
 import { auth } from 'auth';
 import prisma from 'prisma/prismaClientSingleton';
@@ -1655,7 +1656,24 @@ export async function deleteAdminProduct(productId: number) {
   }
 }
 
-export async function getAdminReviews(params: AdminReviewListParams) {
+const maskAdminReviewAuthor = <T extends Pick<AdminReviewRecord, 'user'>>(
+  review: T,
+): T => ({
+  ...review,
+  user: {
+    name: review.user.name ? maskName(review.user.name) : null,
+    email: review.user.email ? maskEmail(review.user.email) : null,
+  },
+});
+
+/**
+ * 관리자 화면은 일반 계정도 읽을 수 있으므로, ADMIN이 아니면 작성자 정보를 서버에서 가린다.
+ * 검색 결과로 원본을 추측할 수 있어 작성자 검색도 ADMIN에게만 허용한다.
+ */
+export async function getAdminReviews(
+  params: AdminReviewListParams,
+  { canViewAuthor }: { canViewAuthor: boolean },
+) {
   const { page, limit, keyword, status } = params;
   const safePage = Math.max(1, Math.floor(page));
   const safeLimit = Math.max(1, Math.min(Math.floor(limit), 100));
@@ -1673,8 +1691,12 @@ export async function getAdminReviews(params: AdminReviewListParams) {
             { product: { name_en: { contains: normalizedKeyword } } },
             { product: { slug: { contains: normalizedKeyword } } },
             { orderItem: { colorName: { contains: normalizedKeyword } } },
-            { user: { email: { contains: normalizedKeyword } } },
-            { user: { name: { contains: normalizedKeyword } } },
+            ...(canViewAuthor
+              ? [
+                  { user: { email: { contains: normalizedKeyword } } },
+                  { user: { name: { contains: normalizedKeyword } } },
+                ]
+              : []),
           ],
         }
       : {}),
@@ -1692,7 +1714,12 @@ export async function getAdminReviews(params: AdminReviewListParams) {
   ]);
 
   return createPageResult(
-    reviews.map((review) => serializeAdminReview(review, colorTranslationMap)),
+    reviews.map((review) =>
+      serializeAdminReview(
+        canViewAuthor ? review : maskAdminReviewAuthor(review),
+        colorTranslationMap,
+      ),
+    ),
     total,
     safePage,
     safeLimit,

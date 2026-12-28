@@ -1,7 +1,6 @@
 import { IconEye, IconEyeOff } from '@tabler/icons-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { maskEmail, maskName } from '@shared/lib/utils/mask';
 import { cn } from '@shared/lib/utils/style';
 import {
   DebouncedSearchInput,
@@ -66,7 +65,9 @@ export default function AdminReviewListSection({
           className={inputClass}
           value={params.keyword}
           onChange={onKeywordChange}
-          placeholder={t('searchPlaceholder')}
+          placeholder={t(
+            canWriteAdmin ? 'searchPlaceholder' : 'searchPlaceholderReadOnly',
+          )}
         />
         <select
           aria-label={t('status')}
@@ -111,14 +112,6 @@ export default function AdminReviewListSection({
               const reviewColorHex = review.orderItem.colorHex;
               const authorName = review.user.name?.trim();
               const authorEmail = review.user.email?.trim();
-              const displayAuthorName =
-                authorName && !canWriteAdmin
-                  ? maskName(authorName)
-                  : authorName;
-              const displayAuthorEmail =
-                authorEmail && !canWriteAdmin
-                  ? maskEmail(authorEmail)
-                  : authorEmail;
 
               return (
                 <tr
@@ -175,9 +168,9 @@ export default function AdminReviewListSection({
                     />
                   </td>
                   <td className="px-3 py-3">
-                    <p>{displayAuthorName || '-'}</p>
+                    <p>{authorName || '-'}</p>
                     <p className="text-xs text-muted dark:text-dark-muted">
-                      {displayAuthorEmail || '-'}
+                      {authorEmail || '-'}
                     </p>
                   </td>
                   <td className="px-3 py-3">

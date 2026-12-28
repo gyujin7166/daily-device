@@ -1320,6 +1320,7 @@
     "list": {
       "title": "상품평 목록",
       "searchPlaceholder": "상품명, 작성자, 제목, 내용",
+      "searchPlaceholderReadOnly": "상품명, 제목, 내용",
       "allStatus": "전체 상태",
       "visibleFilter": "공개",
       "hiddenFilter": "숨김",

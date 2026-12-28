@@ -1320,6 +1320,7 @@
     "list": {
       "title": "Reviews",
       "searchPlaceholder": "Product, author, title, content",
+      "searchPlaceholderReadOnly": "Product, title, content",
       "allStatus": "All status",
       "visibleFilter": "Visible",
       "hiddenFilter": "Hidden",
