@@ -1,6 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 
+import {
+  REVIEW_CONTENT_LENGTH,
+  REVIEW_TITLE_LENGTH,
+} from '@entities/review/model/constants';
+
 import { useReviewFormState } from '../../model/hooks/useReviewFormState';
 import { isReviewFormErrorKey } from '../../model/reviewForm';
 
@@ -67,7 +72,7 @@ export default function ReviewForm({
             }
             isBlurred={fieldState.isTouched || isSubmitted}
             placeholder={t('titlePlaceholder')}
-            maxLength={100}
+            maxLength={REVIEW_TITLE_LENGTH.max}
             inputRef={field.ref}
             onChange={field.onChange}
             onBlur={field.onBlur}
@@ -90,7 +95,7 @@ export default function ReviewForm({
             }
             isBlurred={fieldState.isTouched || isSubmitted}
             placeholder={t('contentPlaceholder')}
-            maxLength={1000}
+            maxLength={REVIEW_CONTENT_LENGTH.max}
             multiline
             inputRef={field.ref}
             onChange={field.onChange}

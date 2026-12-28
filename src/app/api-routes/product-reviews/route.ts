@@ -5,6 +5,8 @@ import { z } from 'zod';
 import {
   MAX_REVIEW_IMAGES,
   PRODUCT_REVIEW_PER_PAGE,
+  REVIEW_CONTENT_LENGTH,
+  REVIEW_TITLE_LENGTH,
 } from '@entities/review/model/constants';
 import type { ProductReviewFilter } from '@entities/review/model/filter';
 import type { ProductReviewSortOption } from '@entities/review/model/sort';
@@ -17,6 +19,7 @@ import { handleRouteError } from '@shared/lib/api/handleRouteError';
 import { parseWithSchema } from '@shared/lib/api/parseWithSchema';
 import { readJsonBody } from '@shared/lib/api/readJsonBody';
 import { ConflictError, ForbiddenError } from '@shared/lib/errors/httpError';
+import { isOwnCloudinaryUploadUrl } from '@shared/lib/utils/cloudinaryImage';
 import type { ApiResponse } from '@shared/types/api';
 
 import { auth } from 'auth';
@@ -38,15 +41,23 @@ const getProductReviewsQuerySchema = z.object({
 });
 
 const upsertReviewImageSchema = z.object({
-  image_url: z.string().trim().min(1),
+  image_url: z.string().trim().refine(isOwnCloudinaryUploadUrl),
   order: z.coerce.number().int().nonnegative(),
 });
 
 const upsertReviewBodySchema = z.object({
   orderItemId: z.coerce.number().int().positive(),
-  rating: z.coerce.number().min(1).max(5),
-  title: z.string().default(''),
-  content: z.string().default(''),
+  rating: z.coerce.number().int().min(1).max(5),
+  title: z
+    .string()
+    .trim()
+    .min(REVIEW_TITLE_LENGTH.min)
+    .max(REVIEW_TITLE_LENGTH.max),
+  content: z
+    .string()
+    .trim()
+    .min(REVIEW_CONTENT_LENGTH.min)
+    .max(REVIEW_CONTENT_LENGTH.max),
   images: z.array(upsertReviewImageSchema).max(MAX_REVIEW_IMAGES).default([]),
 });
 
