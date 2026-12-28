@@ -7,14 +7,14 @@ import { handleRouteError } from '@shared/lib/api/handleRouteError';
 import { parseWithSchema } from '@shared/lib/api/parseWithSchema';
 
 import {
-  assertAdminReadAccess,
+  getAdminPermission,
   getAdminReviewSummary,
   getAdminReviews,
 } from '../service';
 
 export async function GET(request: Request) {
   try {
-    await assertAdminReadAccess();
+    const { canWriteAdmin } = await getAdminPermission();
     const url = new URL(request.url);
     const query = parseWithSchema(adminReviewQuerySchema, {
       page: url.searchParams.get('page'),
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       status: url.searchParams.get('status'),
     });
     const [reviews, summary] = await Promise.all([
-      getAdminReviews(query),
+      getAdminReviews(query, { canViewAuthor: canWriteAdmin }),
       getAdminReviewSummary(),
     ]);
 
