@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { OrderStatus } from '@prisma/client';
+
 import { CLOUDINARY_UPLOAD_ERROR_CODE } from '@shared/constants/cloudinaryUploadErrorCode';
 import { ForbiddenError, NotFoundError } from '@shared/lib/errors/httpError';
 
@@ -85,7 +87,7 @@ export async function getReviewUploadFolderData(
   const orderItem = await prisma.orderItem.findFirst({
     where: {
       id: orderItemId,
-      order: { userId },
+      order: { userId, status: OrderStatus.DELIVERED },
     },
     select: {
       id: true,

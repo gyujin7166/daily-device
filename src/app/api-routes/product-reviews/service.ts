@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { ReviewStatus } from '@prisma/client';
+import { OrderStatus, ReviewStatus } from '@prisma/client';
 
 import type { ProductReviewFilter } from '@entities/review/model/filter';
 import type { ProductReviewSortOption } from '@entities/review/model/sort';
@@ -421,6 +421,7 @@ export async function findReviewableOrderItem(
         id: orderItemId,
         order: {
           userId,
+          status: OrderStatus.DELIVERED,
         },
       },
       select: {

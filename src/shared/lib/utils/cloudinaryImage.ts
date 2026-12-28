@@ -48,6 +48,29 @@ export const isCloudinaryImageUrl = (imageUrl: string) => {
   }
 };
 
+/**
+ * 우리 Cloudinary 계정에 업로드된 이미지인지 확인한다.
+ * 서버가 이 주소로 직접 요청을 보내므로 호스트뿐 아니라 계정과 업로드 경로까지 제한한다.
+ */
+export const isOwnCloudinaryUploadUrl = (imageUrl: string) => {
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+  if (!cloudName) {
+    return false;
+  }
+
+  try {
+    const url = new URL(imageUrl);
+
+    return (
+      url.origin === 'https://res.cloudinary.com' &&
+      url.pathname.startsWith(`/${cloudName}${CLOUDINARY_UPLOAD_PATH}`)
+    );
+  } catch {
+    return false;
+  }
+};
+
 const hasCloudinaryTransformation = (imageUrl: string) => {
   const [, pathAfterUpload] = imageUrl.split(CLOUDINARY_UPLOAD_PATH);
   const firstPathSegment = pathAfterUpload?.split('/')[0] ?? '';

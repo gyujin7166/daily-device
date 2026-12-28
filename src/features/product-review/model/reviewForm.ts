@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import {
+  REVIEW_CONTENT_LENGTH,
+  REVIEW_TITLE_LENGTH,
+} from '@entities/review/model/constants';
 import type { ProductReviewEditItem } from '@entities/review/model/types';
 
 export type ReviewFormErrorKey =
@@ -28,7 +32,7 @@ const titleSchema = z.string().superRefine((value, context) => {
     return;
   }
 
-  if (length < 2) {
+  if (length < REVIEW_TITLE_LENGTH.min) {
     context.addIssue({ code: 'custom', message: 'titleMin' });
   }
 });
@@ -41,7 +45,7 @@ const contentSchema = z.string().superRefine((value, context) => {
     return;
   }
 
-  if (length < 10) {
+  if (length < REVIEW_CONTENT_LENGTH.min) {
     context.addIssue({ code: 'custom', message: 'contentMin' });
   }
 });
