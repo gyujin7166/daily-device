@@ -6,6 +6,7 @@ import { API_MESSAGE } from '@shared/constants/apiMessage';
 import { handleRouteError } from '@shared/lib/api/handleRouteError';
 import { parseWithSchema } from '@shared/lib/api/parseWithSchema';
 import { readJsonBody } from '@shared/lib/api/readJsonBody';
+import { getSafeRedirectPath } from '@shared/lib/authRedirect';
 import type { ApiResponse } from '@shared/types/api';
 
 import {
@@ -31,23 +32,6 @@ const getSessionCookieName = () => {
     : 'authjs.session-token';
 };
 
-const getSafeCallbackUrl = (rawCallbackUrl: unknown) => {
-  if (typeof rawCallbackUrl !== 'string') {
-    return '/products';
-  }
-
-  const trimmed = rawCallbackUrl.trim();
-  if (!trimmed) {
-    return '/products';
-  }
-
-  if (trimmed.startsWith('/')) {
-    return trimmed;
-  }
-
-  return '/products';
-};
-
 const createSessionCookie = (sessionToken: string, expires: Date) => {
   const secure = isSecureCookie();
   const cookieName = getSessionCookieName();
@@ -68,7 +52,7 @@ export async function POST(request: Request) {
     const { sessionToken, expires } = await createDemoSession(user.id);
 
     const responseBody: Data = {
-      items: { url: getSafeCallbackUrl(payload.callbackUrl) },
+      items: { url: getSafeRedirectPath(payload.callbackUrl) ?? '/products' },
       message: API_MESSAGE.SUCCESS,
     };
     const response = NextResponse.json(responseBody, { status: 200 });
