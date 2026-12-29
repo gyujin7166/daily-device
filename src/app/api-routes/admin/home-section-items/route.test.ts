@@ -32,14 +32,14 @@ vi.mock('prisma/prismaClientSingleton', () => {
   };
 });
 
-const createItem = () =>
+const createItem = (imageUrl = '/images/new-card.jpg') =>
   POST(
     new Request('http://localhost/api/admin/home-section-items', {
       method: 'POST',
       body: JSON.stringify({
         sectionId: 3,
         title: '새 카드',
-        image_url: '/images/new-card.jpg',
+        image_url: imageUrl,
         targetCategoryId: null,
         targetProductId: null,
         translations: [
@@ -89,6 +89,13 @@ describe('POST /api/admin/home-section-items', () => {
     const response = await createItem();
 
     expect(response.status).toBe(403);
+    expect(mocks.itemCreate).not.toHaveBeenCalled();
+  });
+
+  it('홈 화면에 표시할 수 없는 이미지 주소는 400으로 거부한다', async () => {
+    const response = await createItem('테스트');
+
+    expect(response.status).toBe(400);
     expect(mocks.itemCreate).not.toHaveBeenCalled();
   });
 });

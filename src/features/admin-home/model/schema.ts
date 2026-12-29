@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { routing } from '@shared/config/i18n/routing';
+import { isDisplayableImageUrl } from '@shared/lib/utils/cloudinaryImage';
 
 const localeSchema = z.enum(routing.locales);
 
@@ -63,7 +64,7 @@ export const adminHomeSectionItemFormSchema = z.object({
   href: z.string(),
   targetCategoryId: optionalPositiveIntegerStringSchema,
   targetProductId: optionalPositiveIntegerStringSchema,
-  image_url: z.string(),
+  image_url: z.string().trim().refine(isDisplayableImageUrl),
   imageAlt: z.string(),
   displayOrder: optionalNonnegativeIntegerStringSchema,
   isVisible: z.boolean(),
@@ -122,7 +123,7 @@ export const adminHomeSectionItemBodySchema = z.object({
     emptyToNull,
     z.coerce.number().int().positive().nullable(),
   ),
-  image_url: z.string().trim().min(1),
+  image_url: z.string().trim().refine(isDisplayableImageUrl),
   imageAlt: z.preprocess(emptyToNull, z.string().trim().nullable()),
   displayOrder: z.coerce.number().int().nonnegative().default(0),
   isVisible: z.boolean().default(true),

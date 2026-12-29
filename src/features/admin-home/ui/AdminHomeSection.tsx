@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -301,7 +301,7 @@ export default function AdminHomeSection({
     <section className="grid gap-6 xl:grid-cols-[420px_1fr]">
       <div className="order-2 grid content-start gap-6 xl:order-1">
         <HomeSectionForm
-          key={`${selectedSection.id}-${sectionFormVersion}`}
+          key={`section-${selectedSection.id}-${sectionFormVersion}`}
           initialValues={createHomeSectionForm(selectedSection)}
           isSaving={isSaving}
           onSubmit={handleSectionSubmit}
@@ -309,7 +309,7 @@ export default function AdminHomeSection({
         />
         {itemInitialValues ? (
           <HomeSectionItemForm
-            key={`${creatingItemDisplayOrder !== null ? 'new' : (editingItem?.id ?? 'empty')}-${itemFormVersion}`}
+            key={`item-${creatingItemDisplayOrder !== null ? 'new' : (editingItem?.id ?? 'empty')}-${itemFormVersion}`}
             initialValues={itemInitialValues}
             categories={categories}
             products={products}
@@ -691,13 +691,19 @@ function HomeSectionItemForm({
   const locale = useLocale();
   const activeTranslationLocale: HomeTranslationLocale =
     locale === 'en' ? 'en' : 'ko';
-  const { control, handleSubmit, register, setValue } =
-    useForm<HomeSectionItemFormState>({
-      resolver: zodResolver(adminHomeSectionItemFormSchema),
-      defaultValues: initialValues,
-      mode: 'onChange',
-      reValidateMode: 'onChange',
-    });
+  const imageUrlErrorId = useId();
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    register,
+    setValue,
+  } = useForm<HomeSectionItemFormState>({
+    resolver: zodResolver(adminHomeSectionItemFormSchema),
+    defaultValues: initialValues,
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+  });
   const [
     targetType,
     targetCategoryId,
@@ -872,10 +878,26 @@ function HomeSectionItemForm({
             }}
           />
         </label>
-        <label className={labelClass}>
-          {t('cardForm.imageUrl')}
-          <input className={inputClass} {...register('image_url')} required />
-        </label>
+        <div className="grid gap-2">
+          <label className={labelClass}>
+            {t('cardForm.imageUrl')}
+            <input
+              className={inputClass}
+              {...register('image_url')}
+              aria-invalid={Boolean(errors.image_url)}
+              aria-describedby={errors.image_url ? imageUrlErrorId : undefined}
+              required
+            />
+          </label>
+          {errors.image_url ? (
+            <p
+              id={imageUrlErrorId}
+              className="text-xs font-semibold text-danger"
+            >
+              {t('cardForm.imageUrlInvalid')}
+            </p>
+          ) : null}
+        </div>
         <label className={labelClass}>
           {t('cardForm.imageAlt')}
           <input

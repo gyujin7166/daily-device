@@ -71,6 +71,14 @@ export const isOwnCloudinaryUploadUrl = (imageUrl: string) => {
   }
 };
 
+/**
+ * 관리자가 입력한 주소를 next/image로 표시할 수 있는지 확인한다.
+ * 허용되지 않은 주소는 렌더링 중 예외를 던져 페이지 전체를 실패시키므로 저장 전에 막는다.
+ */
+export const isDisplayableImageUrl = (imageUrl: string) =>
+  /^\/(?!\/)[^?\\]*$/.test(imageUrl) ||
+  (imageUrl.startsWith('https://') && isCloudinaryImageUrl(imageUrl));
+
 const hasCloudinaryTransformation = (imageUrl: string) => {
   const [, pathAfterUpload] = imageUrl.split(CLOUDINARY_UPLOAD_PATH);
   const firstPathSegment = pathAfterUpload?.split('/')[0] ?? '';
