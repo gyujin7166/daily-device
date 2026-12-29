@@ -7,6 +7,7 @@ import Image from 'next/image';
 import {
   getCloudinaryImageUrl,
   isCloudinaryImageUrl,
+  isRenderableImageUrl,
 } from '@shared/lib/utils/cloudinaryImage';
 import { cn } from '@shared/lib/utils/style';
 import { useHeroNavToneStore } from '@shared/model/store/heroNavToneStore';
@@ -114,7 +115,9 @@ export default function Hero({
     ? normalizePosition(heroImage?.position, position)
     : position;
   const isFallbackVisible =
-    !heroImage || failedImageSrc === heroImage.image_url;
+    !heroImage ||
+    !isRenderableImageUrl(heroImage.image_url) ||
+    failedImageSrc === heroImage.image_url;
 
   useEffect(() => {
     setHeroNavTone(resolvedNavTone);

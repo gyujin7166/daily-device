@@ -13,6 +13,7 @@ import { toast } from '@shared/lib/toast';
 import {
   getCloudinaryImageUrl,
   isCloudinaryImageUrl,
+  isRenderableImageUrl,
 } from '@shared/lib/utils/cloudinaryImage';
 import { cn } from '@shared/lib/utils/style';
 import PageWrapper from '@shared/ui/Wrapper/PageWrapper';
@@ -82,7 +83,7 @@ function MainProductCard({
   priorityImage: boolean;
 }) {
   const t = useTranslations('Common.feedback');
-  const hasImage = item.imageSrc.trim().length > 0;
+  const hasImage = isRenderableImageUrl(item.imageSrc);
   const imageSrc = hasImage ? item.imageSrc : IMAGE_FALLBACK_URL;
   const isUnavailableLink = !item.href || item.href === '#';
   const handleUnavailableLinkClick = (

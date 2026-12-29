@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -111,7 +111,15 @@ export default function AdminHeroFormSection({
     mode: 'onChange',
     reValidateMode: 'onChange',
   });
-  const { control, getValues, handleSubmit, register, setValue } = methods;
+  const {
+    control,
+    formState: { errors },
+    getValues,
+    handleSubmit,
+    register,
+    setValue,
+  } = methods;
+  const imageUrlErrorId = useId();
   const [heroTypeId, targetCategoryId] = useWatch({
     control,
     name: ['heroTypeId', 'targetCategoryId'],
@@ -416,10 +424,25 @@ export default function AdminHeroFormSection({
             required
           />
         </label>
-        <label className={labelClass}>
-          {t('form.imageUrl')}
-          <input className={inputClass} {...register('image_url')} />
-        </label>
+        <div className="grid gap-2">
+          <label className={labelClass}>
+            {t('form.imageUrl')}
+            <input
+              className={inputClass}
+              {...register('image_url')}
+              aria-invalid={Boolean(errors.image_url)}
+              aria-describedby={errors.image_url ? imageUrlErrorId : undefined}
+            />
+          </label>
+          {errors.image_url ? (
+            <p
+              id={imageUrlErrorId}
+              className="text-xs font-semibold text-danger"
+            >
+              {t('form.imageUrlInvalid')}
+            </p>
+          ) : null}
+        </div>
         <div className="grid gap-1.5">
           <label className="inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-2 rounded-md border border-line px-3 text-sm font-semibold transition hover:border-primary hover:text-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 dark:border-dark-border">
             <input

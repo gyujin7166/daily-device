@@ -178,7 +178,10 @@ describe('AdminProductSection', () => {
     await user.type(nameInput, '수정 마우스');
     await user.click(screen.getByLabelText('검정'));
     await user.click(screen.getByRole('button', { name: 'add' }));
-    await user.type(screen.getByLabelText('urlLabel'), 'https://image.test/1');
+    await user.type(
+      screen.getByLabelText('urlLabel'),
+      'https://res.cloudinary.com/demo/image/upload/1.jpg',
+    );
     await user.click(screen.getByRole('button', { name: 'save' }));
 
     await waitFor(() => {
@@ -193,7 +196,7 @@ describe('AdminProductSection', () => {
           }),
           images: [
             expect.objectContaining({
-              image_url: 'https://image.test/1',
+              image_url: 'https://res.cloudinary.com/demo/image/upload/1.jpg',
               colorId: '2',
               order: '0',
               isMain: true,
@@ -202,6 +205,73 @@ describe('AdminProductSection', () => {
         }),
       );
     });
+  });
+
+  it('한국어 화면에서 필수 항목만 입력해 새 상품을 저장한다', async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminProductSection
+        data={data}
+        params={{ page: 1, limit: 20, keyword: '', categoryId: '' }}
+        isPending={false}
+        isFetching={false}
+        canWriteAdmin
+        onKeywordChange={vi.fn()}
+        onCategoryChange={vi.fn()}
+        onPageChange={vi.fn()}
+        onMessage={vi.fn()}
+        onError={vi.fn()}
+        onReadOnlyAction={vi.fn()}
+      />,
+    );
+
+    await screen.findByLabelText('nameKo');
+    await user.click(screen.getByRole('button', { name: 'new' }));
+    await user.type(screen.getByLabelText('nameKo'), '새 마우스');
+    await user.type(screen.getByLabelText('slug'), 'new-mouse');
+    await user.type(screen.getByLabelText('searchKeyword'), '마우스');
+    await user.type(screen.getByLabelText('price'), '10000');
+    await user.type(screen.getByLabelText('description'), '설명');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+
+    await waitFor(() => {
+      expect(mocks.saveProduct).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: null,
+          name_ko: '새 마우스',
+          description: '설명',
+          categoryId: '1',
+        }),
+      );
+    });
+  });
+
+  it('표시할 수 없는 이미지 URL이면 안내를 보여주고 저장하지 않는다', async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminProductSection
+        data={data}
+        params={{ page: 1, limit: 20, keyword: '', categoryId: '' }}
+        isPending={false}
+        isFetching={false}
+        canWriteAdmin
+        onKeywordChange={vi.fn()}
+        onCategoryChange={vi.fn()}
+        onPageChange={vi.fn()}
+        onMessage={vi.fn()}
+        onError={vi.fn()}
+        onReadOnlyAction={vi.fn()}
+      />,
+    );
+
+    await screen.findByLabelText('nameKo');
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    await user.type(screen.getByLabelText('urlLabel'), '테스트');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+
+    expect(await screen.findByText('urlInvalid')).toBeInTheDocument();
+    expect(screen.getByLabelText('urlLabel')).toBeInvalid();
+    expect(mocks.saveProduct).not.toHaveBeenCalled();
   });
 
   it('선택 해제한 색상을 이미지 연결과 기본 색상에서도 제거한다', async () => {

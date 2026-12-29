@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { routing } from '@shared/config/i18n/routing';
 import { PRODUCT_LINE_VALUES } from '@shared/constants/productLine';
+import { isDisplayableImageUrl } from '@shared/lib/utils/cloudinaryImage';
 
 const localeSchema = z.enum(routing.locales);
 
@@ -42,6 +43,12 @@ const optionalNonnegativeIntegerStringSchema = z.string().refine((value) => {
   return Number.isInteger(parsed) && parsed >= 0;
 });
 
+/** 비워 둘 수 있지만, 입력했다면 화면에 표시할 수 있는 주소여야 한다. */
+const optionalImageUrlSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || isDisplayableImageUrl(value));
+
 const productTranslationFormSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -71,7 +78,7 @@ export const adminProductFormSchema = z.object({
   images: z.array(
     z.object({
       id: z.number().int().positive().nullable(),
-      image_url: z.string(),
+      image_url: optionalImageUrlSchema,
       colorId: optionalPositiveIntegerStringSchema,
       order: optionalNonnegativeIntegerStringSchema,
       isMain: z.boolean(),
@@ -131,7 +138,7 @@ export const adminProductBodySchema = z.object({
     .array(
       z.object({
         id: z.coerce.number().int().positive().nullable().optional(),
-        image_url: z.string().trim().min(1),
+        image_url: z.string().trim().refine(isDisplayableImageUrl),
         colorId: z.preprocess(
           emptyToNull,
           z.coerce.number().int().positive().nullable(),

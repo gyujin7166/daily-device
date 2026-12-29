@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import { IconPhotoPlus, IconTrash, IconUpload } from '@tabler/icons-react';
@@ -15,6 +15,7 @@ import Spinner from '@shared/ui/Loading/Spinner/Spinner';
 import type { AdminColor, ProductFormState } from '../model/types';
 import type {
   FieldArrayWithId,
+  FieldErrors,
   UseFormGetValues,
   UseFormRegister,
   UseFormSetValue,
@@ -22,6 +23,7 @@ import type {
 
 type AdminProductImageFieldsProps = {
   fields: FieldArrayWithId<ProductFormState, 'images', 'fieldKey'>[];
+  errors: FieldErrors<ProductFormState>['images'];
   selectedFormColors: AdminColor[];
   locale: string;
   getValues: UseFormGetValues<ProductFormState>;
@@ -60,6 +62,7 @@ const normalizeImageOrder = (value: string) => {
 
 export default function AdminProductImageFields({
   fields,
+  errors,
   selectedFormColors,
   locale,
   getValues,
@@ -69,6 +72,7 @@ export default function AdminProductImageFields({
   onRemoveImage,
 }: AdminProductImageFieldsProps) {
   const t = useTranslations('AdminProduct.images');
+  const urlErrorIdPrefix = useId();
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const handleFileChange =
@@ -158,6 +162,8 @@ export default function AdminProductImageFields({
         <div className="grid gap-3">
           {fields.map((field, index) => {
             const orderRegistration = register(`images.${index}.order`);
+            const hasUrlError = Boolean(errors?.[index]?.image_url);
+            const urlErrorId = `${urlErrorIdPrefix}-${index}`;
 
             return (
               <div
@@ -165,13 +171,25 @@ export default function AdminProductImageFields({
                 className="grid gap-3 rounded-md border border-line bg-canvas p-3 dark:border-dark-border dark:bg-dark-bg"
               >
                 <input type="hidden" {...register(`images.${index}.id`)} />
-                <label className={labelClass}>
-                  {t('urlLabel', { index: index + 1 })}
-                  <input
-                    className={inputClass}
-                    {...register(`images.${index}.image_url`)}
-                  />
-                </label>
+                <div className="grid gap-2">
+                  <label className={labelClass}>
+                    {t('urlLabel', { index: index + 1 })}
+                    <input
+                      className={inputClass}
+                      {...register(`images.${index}.image_url`)}
+                      aria-invalid={hasUrlError}
+                      aria-describedby={hasUrlError ? urlErrorId : undefined}
+                    />
+                  </label>
+                  {hasUrlError ? (
+                    <p
+                      id={urlErrorId}
+                      className="text-xs font-semibold text-danger"
+                    >
+                      {t('urlInvalid')}
+                    </p>
+                  ) : null}
+                </div>
                 <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-line px-3 text-sm font-semibold transition hover:border-primary hover:text-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 dark:border-dark-border">
                   <input
                     type="file"
