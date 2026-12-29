@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { getCloudinaryImageUrl, isCloudinaryImageUrl } from './cloudinaryImage';
+import {
+  getCloudinaryImageUrl,
+  isCloudinaryImageUrl,
+  isDisplayableImageUrl,
+} from './cloudinaryImage';
 
 describe('cloudinaryImage', () => {
   const cloudinaryUrl =
@@ -39,5 +43,24 @@ describe('cloudinaryImage', () => {
     'invalid-url',
   ])('Cloudinary 이미지가 아닌 URL을 제외한다: %s', (imageUrl) => {
     expect(isCloudinaryImageUrl(imageUrl)).toBe(false);
+  });
+
+  it.each([cloudinaryUrl, '/images/fallback.webp'])(
+    '화면에 표시할 수 있는 이미지 주소를 허용한다: %s',
+    (imageUrl) => {
+      expect(isDisplayableImageUrl(imageUrl)).toBe(true);
+    },
+  );
+
+  it.each([
+    '',
+    '테스트',
+    'images/fallback.webp',
+    '//evil.example/image.jpg',
+    '/images/fallback.webp?v=1',
+    'https://image.example/photo.jpg',
+    cloudinaryUrl.replace('https:', 'http:'),
+  ])('next/image가 표시할 수 없는 주소를 거부한다: "%s"', (imageUrl) => {
+    expect(isDisplayableImageUrl(imageUrl)).toBe(false);
   });
 });

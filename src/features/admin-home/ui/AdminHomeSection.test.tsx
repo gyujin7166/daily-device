@@ -49,7 +49,7 @@ const data: AdminHomePayload = {
           targetCategory: null,
           targetProductId: null,
           targetProduct: null,
-          image_url: 'https://image.test/aster.jpg',
+          image_url: 'https://res.cloudinary.com/demo/image/upload/aster.jpg',
           imageAlt: 'Aster Mouse',
           displayOrder: 1,
           isVisible: true,
@@ -135,10 +135,10 @@ beforeEach(() => {
   mocks.saveItem.mockResolvedValue(data.sections[0].items[0]);
 });
 
-const renderSection = () =>
+const renderSection = (payload = data) =>
   render(
     <AdminHomeSection
-      data={data}
+      data={payload}
       isPending={false}
       canWriteAdmin
       onMessage={vi.fn()}
@@ -248,5 +248,67 @@ describe('AdminHomeSection', () => {
     expect(
       screen.getByRole('combobox', { name: 'cardForm.cardPosition' }),
     ).toHaveValue('lg:grid-in-k');
+  });
+
+  it('섹션과 카드의 id가 같아도 React key가 겹치지 않는다', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const [section] = data.sections;
+
+    renderSection({
+      ...data,
+      sections: [
+        {
+          ...section,
+          items: [{ ...section.items[0], id: section.id }],
+        },
+      ],
+    });
+    await screen.findByLabelText('cardForm.title');
+
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('필수 항목인 제목과 이미지 URL만 입력해 새 카드를 저장한다', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    await screen.findByLabelText('cardForm.title');
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    await user.type(screen.getByLabelText('cardForm.title'), '새 카드');
+    await user.type(
+      screen.getByLabelText('cardForm.imageUrl'),
+      'https://res.cloudinary.com/demo/image/upload/card.jpg',
+    );
+    await user.click(screen.getByRole('button', { name: 'cardForm.add' }));
+
+    await waitFor(() => {
+      expect(mocks.saveItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: null,
+          sectionId: 1,
+          title: '새 카드',
+          image_url: 'https://res.cloudinary.com/demo/image/upload/card.jpg',
+        }),
+      );
+    });
+  });
+
+  it('표시할 수 없는 이미지 URL이면 안내를 보여주고 저장하지 않는다', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    await screen.findByLabelText('cardForm.title');
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    await user.type(screen.getByLabelText('cardForm.title'), '새 카드');
+    await user.type(screen.getByLabelText('cardForm.imageUrl'), '테스트');
+    await user.click(screen.getByRole('button', { name: 'cardForm.add' }));
+
+    expect(
+      await screen.findByText('cardForm.imageUrlInvalid'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('cardForm.imageUrl')).toBeInvalid();
+    expect(mocks.saveItem).not.toHaveBeenCalled();
   });
 });
