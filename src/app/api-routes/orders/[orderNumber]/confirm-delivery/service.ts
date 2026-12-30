@@ -42,13 +42,18 @@ export async function confirmDeliveryByNumber(
     throw new ConflictError('Invalid order status');
   }
 
-  await prisma.order.update({
-    where: { id: order.id },
+  // 조회한 뒤 취소된 주문을 덮어쓰지 않도록 아직 CONFIRMED일 때만 바꾼다.
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, status: OrderStatus.CONFIRMED },
     data: {
       status: OrderStatus.DELIVERED,
       deliveryDate: new Date(),
     },
   });
+
+  if (count === 0) {
+    throw new ConflictError('Invalid order status');
+  }
 
   return { message: API_MESSAGE.SUCCESS };
 }

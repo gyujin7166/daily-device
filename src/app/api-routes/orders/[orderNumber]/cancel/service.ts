@@ -91,18 +91,28 @@ export async function cancelOrderByNumber(
   }
 
   // 환불을 먼저 한다. 환불 후 DB 저장이 실패해도 주문이 CONFIRMED로 남아 다시 취소할 수 있다.
-  if (order.payment?.provider === TOSS_PAYMENT_PROVIDER) {
+  const tossPayment =
+    order.payment?.provider === TOSS_PAYMENT_PROVIDER ? order.payment : null;
+  if (tossPayment) {
     if (!tossSecretKey) {
       throw new InternalServerError('Missing TOSS_SECRET_KEY');
     }
-    await refundTossPayment(order.payment.paymentKey, tossSecretKey);
+    await refundTossPayment(tossPayment.paymentKey, tossSecretKey);
   }
 
   const isCancelled = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.order.updateMany({
+    let { count } = await tx.order.updateMany({
       where: { id: order.id, status: OrderStatus.CONFIRMED },
       data: { status: OrderStatus.CANCELLED },
     });
+
+    // 환불을 기다리는 동안 배송 완료로 바뀌었다면, 이미 환불했으므로 취소로 맞춘다.
+    if (count === 0 && tossPayment) {
+      ({ count } = await tx.order.updateMany({
+        where: { id: order.id, status: OrderStatus.DELIVERED },
+        data: { status: OrderStatus.CANCELLED, deliveryDate: null },
+      }));
+    }
 
     if (count === 0) {
       return false;
