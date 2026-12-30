@@ -10,6 +10,7 @@ import { useCheckoutStore } from '../../model/store/checkoutStore';
 import CheckoutShippingForm from './CheckoutShippingForm';
 
 const mocks = vi.hoisted(() => ({
+  provider: 'google',
   renderAddressSummary: vi.fn(),
   upsertAddress: vi.fn(),
   deleteAddress: vi.fn(),
@@ -27,6 +28,10 @@ const savedAddress: UserAddress = {
   isDefault: false,
   updatedAt: '2026-08-01T00:00:00.000Z',
 };
+
+vi.mock('next-auth/react', () => ({
+  useSession: () => ({ data: { user: { provider: mocks.provider } } }),
+}));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -97,6 +102,7 @@ vi.mock('./AddressSummarySection', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.provider = 'google';
   mocks.addresses = [];
   mocks.upsertAddress.mockImplementation(
     async (payload: {
@@ -131,6 +137,13 @@ beforeEach(() => {
 });
 
 describe('CheckoutShippingForm', () => {
+  it('데모 계정은 결제 배송지 폼에서 개인정보 입력 주의 안내를 본다', () => {
+    mocks.provider = 'demo-login';
+    render(<CheckoutShippingForm />);
+
+    expect(screen.getByRole('note')).toHaveTextContent('demoNotice');
+  });
+
   it('배송지 모달을 열 때 확정 배송지 요약을 다시 렌더하지 않는다', () => {
     const actions = useCheckoutStore.getState().actions;
     actions.resetCheckoutState();

@@ -9,6 +9,7 @@ import type { UserAddress } from '@entities/address/model/types';
 import MyAddressContent from './MyAddressContent';
 
 const mocks = vi.hoisted(() => ({
+  provider: 'google',
   upsertAddress: vi.fn(),
   deleteAddress: vi.fn(),
   toastSuccess: vi.fn(),
@@ -24,6 +25,10 @@ const address: UserAddress = {
   isDefault: false,
   updatedAt: '2026-08-01T00:00:00.000Z',
 };
+
+vi.mock('next-auth/react', () => ({
+  useSession: () => ({ data: { user: { provider: mocks.provider } } }),
+}));
 
 vi.mock('next-intl', () => ({
   useTranslations: (namespace: string) => (key: string) =>
@@ -90,11 +95,38 @@ vi.mock('@shared/lib/toast', () => ({
 }));
 
 beforeEach(() => {
+  mocks.provider = 'google';
   mocks.upsertAddress.mockResolvedValue({ id: 1 });
   mocks.deleteAddress.mockResolvedValue({ deletedId: 1 });
 });
 
 describe('MyAddressContent', () => {
+  it.each(['add', 'edit'])(
+    '데모 계정은 배송지 %s 폼에서 개인정보 입력 주의 안내를 본다',
+    async (buttonName) => {
+      mocks.provider = 'demo-login';
+      const user = userEvent.setup();
+      render(<MyAddressContent />);
+
+      await user.click(screen.getByRole('button', { name: buttonName }));
+
+      expect(screen.getByRole('note')).toHaveTextContent('demoNotice');
+    },
+  );
+
+  it.each(['add', 'edit'])(
+    '일반 계정의 배송지 %s 폼에는 데모 안내를 표시하지 않는다',
+    async (buttonName) => {
+      const user = userEvent.setup();
+      render(<MyAddressContent />);
+
+      await user.click(screen.getByRole('button', { name: buttonName }));
+
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    },
+  );
+
   it('새 배송지를 검증하고 정규화된 payload로 저장한다', async () => {
     const user = userEvent.setup();
     render(<MyAddressContent />);

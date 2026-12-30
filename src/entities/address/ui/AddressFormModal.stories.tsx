@@ -1,3 +1,4 @@
+import { SessionProvider } from 'next-auth/react';
 import { expect, fn, userEvent } from 'storybook/test';
 
 import AddressFormModal from './AddressFormModal';
@@ -35,6 +36,24 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const DemoAccount: Story = {
+  decorators: [
+    (Story) => (
+      <SessionProvider
+        session={{
+          expires: '2099-12-31T23:59:59.000Z',
+          user: { id: 'demo-user', provider: 'demo-login' },
+        }}
+        refetchInterval={0}
+        refetchOnWindowFocus={false}
+        refetchWhenOffline={false}
+      >
+        <Story />
+      </SessionProvider>
+    ),
+  ],
+};
 
 export const Editing: Story = {
   args: {

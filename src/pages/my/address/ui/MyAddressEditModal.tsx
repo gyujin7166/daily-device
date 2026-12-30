@@ -15,6 +15,7 @@ import type {
 import { addressFormSchema } from '@entities/address/model/schema';
 import type { AddressFormValues } from '@entities/address/model/schema';
 import type { UserAddress } from '@entities/address/model/types';
+import { DemoAddressNotice } from '@entities/address/ui';
 
 import { toast } from '@shared/lib/toast';
 
@@ -125,6 +126,8 @@ export default function MyAddressEditModal({
             {t('title')}
           </h2>
         </div>
+
+        <DemoAddressNotice />
 
         <FormProvider {...methods}>
           <form

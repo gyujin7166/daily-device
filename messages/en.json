@@ -882,6 +882,7 @@
     }
   },
   "MyAddress": {
+    "demoNotice": "This demo account is shared by all visitors. Other visitors can see the address you enter, so please do not use your real name, phone number, or address.",
     "page": {
       "label": "ADDRESSES",
       "title": "Addresses",

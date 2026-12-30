@@ -24,6 +24,10 @@ const address: UserAddress = {
   updatedAt: '2026-08-01T00:00:00.000Z',
 };
 
+vi.mock('next-auth/react', () => ({
+  useSession: () => ({ data: null }),
+}));
+
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({

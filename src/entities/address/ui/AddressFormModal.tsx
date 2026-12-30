@@ -25,6 +25,7 @@ import AddressFormModalFooter from './AddressFormModalFooter';
 import AddressFormModalHeader from './AddressFormModalHeader';
 import AddressFormPostcodeField from './AddressFormPostcodeField';
 import AddressFormSaveAsDefaultSection from './AddressFormSaveAsDefaultSection';
+import DemoAddressNotice from './DemoAddressNotice';
 import ShippingFormInput from './ShippingFormInput';
 
 import type {
@@ -207,6 +208,7 @@ export default function AddressFormModal({
               className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-5 sm:px-6 sm:py-5"
               tabIndex={0}
             >
+              {!showPostcode ? <DemoAddressNotice /> : null}
               <div
                 className={cn(
                   'grid grid-cols-1',
