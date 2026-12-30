@@ -35,10 +35,6 @@ const getOrderBy = (
       return { name_en: 'asc' };
     case 'name_desc':
       return { name_en: 'desc' };
-    case 'price_asc':
-      return { price: 'asc' };
-    case 'price_desc':
-      return { price: 'desc' };
     case 'relevance':
     default:
       return { id: 'desc' };
@@ -124,6 +120,8 @@ export async function getSearchResultPage({
 
   const skip = Math.max(page - 1, 0) * limit;
   const shouldSortByRelevance = sort === 'relevance';
+  const shouldSortByDiscountedPrice =
+    sort === 'price_asc' || sort === 'price_desc';
   const [baseTotal, total, searchResult, availableCategoryRows] =
     await Promise.all([
       prisma.product.count({
@@ -210,7 +208,9 @@ export async function getSearchResultPage({
           },
         },
         orderBy: getOrderBy(sort),
-        ...(shouldSortByRelevance ? {} : { skip, take: limit }),
+        ...(shouldSortByRelevance || shouldSortByDiscountedPrice
+          ? {}
+          : { skip, take: limit }),
       }),
       prisma.product.findMany({
         where: keywordWhere,
@@ -229,44 +229,63 @@ export async function getSearchResultPage({
     new Set(availableCategoryRows.map((item) => item.category.slug)),
   ).sort((a, b) => a.localeCompare(b));
 
-  const sortedSearchResult = shouldSortByRelevance
-    ? [...searchResult]
+  const getDiscountedPrice = (product: (typeof searchResult)[number]) =>
+    getProductPriceInfo(Number(product.price), product.discountRate).price;
+
+  const getSortedSearchResult = () => {
+    if (shouldSortByDiscountedPrice) {
+      return [...searchResult]
         .sort((firstProduct, secondProduct) => {
-          const getRelevanceScore = (product: (typeof searchResult)[number]) =>
-            Math.max(
-              getMatchRank(product.name_ko, relevanceKeyword),
-              getMatchRank(product.name_en, relevanceKeyword),
-            ) *
-              10 +
-            Math.max(
-              getMatchRank(product.category.name_ko, relevanceKeyword),
-              getMatchRank(product.category.name_en, relevanceKeyword),
-              getMatchRank(product.category.slug, relevanceKeyword),
-            ) *
-              9 +
-            getMatchRank(product.search_keyword, relevanceKeyword);
+          const priceDiff =
+            getDiscountedPrice(firstProduct) -
+            getDiscountedPrice(secondProduct);
 
-          const scoreDiff =
-            getRelevanceScore(secondProduct) - getRelevanceScore(firstProduct);
-
-          if (scoreDiff !== 0) {
-            return scoreDiff;
-          }
-
-          const categoryOrderDiff =
-            firstProduct.category.displayOrder -
-            secondProduct.category.displayOrder;
-
-          if (categoryOrderDiff !== 0) {
-            return categoryOrderDiff;
-          }
-
-          return firstProduct.id - secondProduct.id;
+          return sort === 'price_asc' ? priceDiff : -priceDiff;
         })
-        .slice(skip, skip + limit)
-    : searchResult;
+        .slice(skip, skip + limit);
+    }
 
-  const items: SearchResultItem[] = sortedSearchResult.map((item) => {
+    if (!shouldSortByRelevance) {
+      return searchResult;
+    }
+
+    return [...searchResult]
+      .sort((firstProduct, secondProduct) => {
+        const getRelevanceScore = (product: (typeof searchResult)[number]) =>
+          Math.max(
+            getMatchRank(product.name_ko, relevanceKeyword),
+            getMatchRank(product.name_en, relevanceKeyword),
+          ) *
+            10 +
+          Math.max(
+            getMatchRank(product.category.name_ko, relevanceKeyword),
+            getMatchRank(product.category.name_en, relevanceKeyword),
+            getMatchRank(product.category.slug, relevanceKeyword),
+          ) *
+            9 +
+          getMatchRank(product.search_keyword, relevanceKeyword);
+
+        const scoreDiff =
+          getRelevanceScore(secondProduct) - getRelevanceScore(firstProduct);
+
+        if (scoreDiff !== 0) {
+          return scoreDiff;
+        }
+
+        const categoryOrderDiff =
+          firstProduct.category.displayOrder -
+          secondProduct.category.displayOrder;
+
+        if (categoryOrderDiff !== 0) {
+          return categoryOrderDiff;
+        }
+
+        return firstProduct.id - secondProduct.id;
+      })
+      .slice(skip, skip + limit);
+  };
+
+  const items: SearchResultItem[] = getSortedSearchResult().map((item) => {
     const parsedPrice = Number(item.price);
     const priceInfo = getProductPriceInfo(
       Number.isFinite(parsedPrice) ? parsedPrice : 0,
