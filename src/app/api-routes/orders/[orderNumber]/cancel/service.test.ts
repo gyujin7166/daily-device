@@ -173,12 +173,49 @@ describe('주문 취소와 결제 환불', () => {
     expect(mocks.updatePayments).not.toHaveBeenCalled();
   });
 
+  it('환불하는 동안 배송 완료로 바뀐 주문은 취소 상태로 맞추고 배송일을 지운다', async () => {
+    mocks.updateOrders.mockImplementation(async ({ where }) => ({
+      count: where.status === 'DELIVERED' ? 1 : 0,
+    }));
+    mocks.findCurrentOrder.mockResolvedValue({ status: 'DELIVERED' });
+
+    await expect(cancel()).resolves.toEqual({ message: 'Success' });
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(mocks.updateOrders).toHaveBeenLastCalledWith({
+      where: { id: 301, status: 'DELIVERED' },
+      data: { status: 'CANCELLED', deliveryDate: null },
+    });
+    expect(mocks.updatePayments).toHaveBeenCalledWith({
+      where: { orderId: 301 },
+      data: { status: 'CANCELED' },
+    });
+  });
+
+  it('환불이 없는 주문은 그 사이 배송 완료되었다면 취소하지 않는다', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    mocks.updateOrders.mockImplementation(async ({ where }) => ({
+      count: where.status === 'DELIVERED' ? 1 : 0,
+    }));
+    mocks.findCurrentOrder.mockResolvedValue({ status: 'DELIVERED' });
+
+    await expect(
+      cancel({
+        ...tossOrder,
+        payment: { provider: 'DEMO', paymentKey: 'demo_DD-server' },
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(mocks.updatePayments).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it('환불 후 주문 상태가 바뀌어 취소할 수 없으면 수동 확인 로그를 남긴다', async () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
     mocks.updateOrders.mockResolvedValue({ count: 0 });
-    mocks.findCurrentOrder.mockResolvedValue({ status: 'DELIVERED' });
+    mocks.findCurrentOrder.mockResolvedValue({ status: 'SHIPPED' });
 
     await expect(cancel()).rejects.toMatchObject({ status: 409 });
     expect(consoleError).toHaveBeenCalledWith(
