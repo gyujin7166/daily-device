@@ -1128,6 +1128,7 @@
       "guide": "Products with colors require a linked color for each image. Products without colors use common images only.",
       "empty": "No product images registered.",
       "urlLabel": "Image URL {index, number}",
+      "urlInvalid": "Enter a Cloudinary image URL (https://res.cloudinary.com/...) or a site path starting with /images/.",
       "uploading": "Uploading",
       "upload": "Upload file",
       "linkedColor": "Linked color",
@@ -1175,6 +1176,7 @@
       "selectCategory": "Select category",
       "nameEn": "English name",
       "imageUrl": "Image URL",
+      "imageUrlInvalid": "Enter a Cloudinary image URL (https://res.cloudinary.com/...) or a site path starting with /images/.",
       "typeRequired": "Select a Hero type first.",
       "uploadFailed": "Could not upload Hero image.",
       "uploadErrors": {

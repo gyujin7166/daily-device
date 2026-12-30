@@ -152,6 +152,27 @@ describe('AdminHeroSection', () => {
     });
   });
 
+  it('표시할 수 없는 이미지 URL이면 안내를 보여주고 저장하지 않는다', async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminHeroSection
+        data={data}
+        isPending={false}
+        canWriteAdmin
+        onMessage={vi.fn()}
+        onError={vi.fn()}
+        onReadOnlyAction={vi.fn()}
+      />,
+    );
+
+    await user.type(await screen.findByLabelText('form.imageUrl'), '테스트');
+    await user.click(screen.getByRole('button', { name: 'form.save' }));
+
+    expect(await screen.findByText('form.imageUrlInvalid')).toBeInTheDocument();
+    expect(screen.getByLabelText('form.imageUrl')).toBeInvalid();
+    expect(mocks.saveHero).not.toHaveBeenCalled();
+  });
+
   it('상품 Hero를 선택하면 기본 카테고리와 이름을 폼 내부에서 설정한다', async () => {
     const user = userEvent.setup();
     render(

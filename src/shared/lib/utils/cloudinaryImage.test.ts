@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { IMAGE_FALLBACK_URL } from '@shared/constants/images';
+
 import {
   getCloudinaryImageUrl,
   isCloudinaryImageUrl,
@@ -26,6 +28,26 @@ describe('cloudinaryImage', () => {
     expect(getCloudinaryImageUrl('/images/fallback.webp', 'homeCard')).toBe(
       '/images/fallback.webp',
     );
+  });
+
+  it.each([
+    '',
+    '테',
+    'images/fallback.webp',
+    '//evil.example/image.jpg',
+    '/images/fallback.webp?v=1',
+    'https://image.example/photo.jpg',
+  ])('표시할 수 없는 주소는 기본 이미지로 대체한다: "%s"', (imageUrl) => {
+    expect(getCloudinaryImageUrl(imageUrl, 'homeCard')).toBe(
+      IMAGE_FALLBACK_URL,
+    );
+  });
+
+  it.each([
+    'blob:http://localhost/review-preview',
+    'data:image/webp;base64,AAAA',
+  ])('업로드 전 미리보기 주소는 그대로 유지한다: %s', (imageUrl) => {
+    expect(getCloudinaryImageUrl(imageUrl, 'reviewPreview')).toBe(imageUrl);
   });
 
   it.each([

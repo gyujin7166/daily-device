@@ -6,9 +6,19 @@ import type {
   HeroFormState,
 } from '../model/types';
 
+/**
+ * 관리자 폼은 현재 화면 언어의 문구만 입력받는다.
+ * 새 Hero에서 입력하지 않은 언어는 이름이 비어 서버 검증에 걸리므로 보내지 않는다.
+ */
+const getHeroTranslations = (form: HeroFormState) =>
+  [
+    { locale: 'ko' as const, ...form.translations.ko },
+    { locale: 'en' as const, ...form.translations.en },
+  ].filter((translation) => translation.name.trim());
+
 const createHeroPayload = (form: HeroFormState) => ({
-  name_en: form.name_en,
-  name_ko: form.name_ko,
+  name_en: form.name_en.trim() ? form.name_en : form.name_ko,
+  name_ko: form.name_ko.trim() ? form.name_ko : form.name_en,
   heroTypeId: Number(form.heroTypeId),
   targetCategoryId: form.targetCategoryId
     ? Number(form.targetCategoryId)
@@ -23,10 +33,7 @@ const createHeroPayload = (form: HeroFormState) => ({
   textTone: form.textTone,
   navTone: form.navTone,
   overlayTone: form.overlayTone,
-  translations: [
-    { locale: 'ko' as const, ...form.translations.ko },
-    { locale: 'en' as const, ...form.translations.en },
-  ],
+  translations: getHeroTranslations(form),
 });
 
 export const getAdminHeroes = () =>

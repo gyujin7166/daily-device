@@ -11,6 +11,7 @@ import { toast } from '@shared/lib/toast';
 import {
   getCloudinaryImageUrl,
   isCloudinaryImageUrl,
+  isRenderableImageUrl,
 } from '@shared/lib/utils/cloudinaryImage';
 import { cn } from '@shared/lib/utils/style';
 
@@ -25,7 +26,7 @@ export default function HomeCategoryCarouselSlide({
 }: HomeCategoryCarouselSlideProps) {
   const t = useTranslations('Home.category');
   const isLabelTop = item.labelPosition === 'top';
-  const hasImage = item.imageSrc.trim().length > 0;
+  const hasImage = isRenderableImageUrl(item.imageSrc);
   const imageSrc = hasImage ? item.imageSrc : IMAGE_FALLBACK_URL;
   const isUnavailableLink = !item.href;
   const label = item.labelKey ? t(item.labelKey) : item.label;

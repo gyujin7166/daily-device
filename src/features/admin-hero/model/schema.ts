@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { routing } from '@shared/config/i18n/routing';
+import { isDisplayableImageUrl } from '@shared/lib/utils/cloudinaryImage';
 
 const heroToneSchema = z.enum(['light', 'dark']);
 const heroOverlayToneSchema = z.enum(['none', 'dark', 'light']);
@@ -21,6 +22,12 @@ const optionalPositiveIntegerStringSchema = z.string().refine((value) => {
   return Number.isInteger(parsed) && parsed > 0;
 });
 
+/** 비워 둘 수 있지만, 입력했다면 화면에 표시할 수 있는 주소여야 한다. */
+const optionalImageUrlSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || isDisplayableImageUrl(value));
+
 const heroTranslationFormSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -37,7 +44,7 @@ export const adminHeroFormSchema = z.object({
   name_ko: z.string(),
   heroTypeId: positiveIntegerStringSchema,
   targetCategoryId: z.union([z.literal(''), positiveIntegerStringSchema]),
-  image_url: z.string(),
+  image_url: optionalImageUrlSchema,
   image_width: optionalPositiveIntegerStringSchema,
   image_height: optionalPositiveIntegerStringSchema,
   description: z.string(),
@@ -73,7 +80,10 @@ export const adminHeroBodySchema = z.object({
     emptyToNull,
     z.coerce.number().int().positive().nullable(),
   ),
-  image_url: z.preprocess(emptyToNull, z.string().trim().nullable()),
+  image_url: z.preprocess(
+    emptyToNull,
+    z.string().trim().refine(isDisplayableImageUrl).nullable(),
+  ),
   image_width: z.preprocess(
     emptyToNull,
     z.coerce.number().int().positive().nullable(),

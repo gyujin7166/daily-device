@@ -63,7 +63,14 @@ export default function AdminProductFormSection({
     mode: 'onChange',
     reValidateMode: 'onChange',
   });
-  const { control, getValues, handleSubmit, register, setValue } = methods;
+  const {
+    control,
+    formState: { errors },
+    getValues,
+    handleSubmit,
+    register,
+    setValue,
+  } = methods;
   const { append, fields, remove } = useFieldArray({
     control,
     name: 'images',
@@ -299,6 +306,7 @@ export default function AdminProductFormSection({
         />
         <AdminProductImageFields
           fields={fields}
+          errors={errors.images}
           selectedFormColors={selectedFormColors}
           locale={locale}
           getValues={getValues}
