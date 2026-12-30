@@ -11,6 +11,7 @@ import {
   getTranslationContext,
   pickTranslation,
 } from '@shared/lib/i18n/translation';
+import { getProductPriceInfo } from '@shared/lib/price/discount';
 
 import prisma from 'prisma/prismaClientSingleton';
 
@@ -104,23 +105,30 @@ export async function getFilterList(
 }
 
 export async function getProductPriceRange(categorySlug: string) {
-  const result = await prisma.product.aggregate({
+  const products = await prisma.product.findMany({
     where: {
       category: {
         slug: categorySlug,
       },
     },
-    _min: {
+    select: {
       price: true,
-    },
-    _max: {
-      price: true,
+      discountRate: true,
     },
   });
 
+  if (products.length === 0) {
+    return { minPrice: 0, maxPrice: 0 };
+  }
+
+  const prices = products.map(
+    (product) =>
+      getProductPriceInfo(Number(product.price), product.discountRate).price,
+  );
+
   return {
-    minPrice: Number(result._min.price ?? 0),
-    maxPrice: Number(result._max.price ?? 0),
+    minPrice: Math.min(...prices),
+    maxPrice: Math.max(...prices),
   };
 }
 

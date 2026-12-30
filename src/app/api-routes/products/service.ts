@@ -107,6 +107,28 @@ const findProductFilterConditions = async (
   }));
 };
 
+// 할인가는 DB 컬럼이 아니므로 공용 할인 계산으로 비교해 상품 id를 구한다.
+const findProductIdsByDiscountedPrice = async (
+  where: Prisma.ProductWhereInput,
+  { minPrice = 0, maxPrice = Infinity }: ProductPriceRangeQuery,
+) => {
+  const products = await prisma.product.findMany({
+    where,
+    select: { id: true, price: true, discountRate: true },
+  });
+
+  return products
+    .filter((product) => {
+      const { price } = getProductPriceInfo(
+        Number(product.price),
+        product.discountRate,
+      );
+
+      return price >= minPrice && price <= maxPrice;
+    })
+    .map(({ id }) => id);
+};
+
 export async function getProductsPage(
   category?: string,
   page?: number,
@@ -123,21 +145,8 @@ export async function getProductsPage(
     category,
     filters,
   );
-  const where: Prisma.ProductWhereInput = {
+  const baseWhere: Prisma.ProductWhereInput = {
     ...(category ? { category: { slug: category } } : {}),
-    ...(typeof priceRange.minPrice === 'number' ||
-    typeof priceRange.maxPrice === 'number'
-      ? {
-          price: {
-            ...(typeof priceRange.minPrice === 'number'
-              ? { gte: priceRange.minPrice }
-              : {}),
-            ...(typeof priceRange.maxPrice === 'number'
-              ? { lte: priceRange.maxPrice }
-              : {}),
-          },
-        }
-      : {}),
     ...(colorFilter.colorIds && colorFilter.colorIds.length > 0
       ? {
           productColor: {
@@ -160,6 +169,17 @@ export async function getProductsPage(
       ? { AND: groupedFilterConditions }
       : {}),
   };
+  const hasPriceFilter =
+    typeof priceRange.minPrice === 'number' ||
+    typeof priceRange.maxPrice === 'number';
+  const where: Prisma.ProductWhereInput = hasPriceFilter
+    ? {
+        ...baseWhere,
+        id: {
+          in: await findProductIdsByDiscountedPrice(baseWhere, priceRange),
+        },
+      }
+    : baseWhere;
   const shouldSortByDiscountedPrice =
     sort === 'price_asc' || sort === 'price_desc';
   const orderBy = getProductOrderBy(
