@@ -179,7 +179,10 @@ export const SelectColor: Story = {
       name: /Cloud 색상 선택|Select Cloud color/,
     });
 
-    await expect(graphiteButton).toHaveAttribute('aria-pressed', 'true');
+    // 기본 색상은 버튼이 처음 렌더링된 뒤 effect에서 선택된다.
+    await waitFor(async () => {
+      await expect(graphiteButton).toHaveAttribute('aria-pressed', 'true');
+    });
     await expect(cloudButton).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(cloudButton);
     await expect(graphiteButton).toHaveAttribute('aria-pressed', 'false');
